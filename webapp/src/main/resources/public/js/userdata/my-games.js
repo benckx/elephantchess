@@ -176,32 +176,45 @@ class MyGamesPage extends InfiniteScrollPage {
         /**
          *
          * @param entry {GameEntryDto}
-         * @returns {HTMLDivElement|null}
+         * @returns {HTMLDivElement}
          */
         function buildChatMessagesDiv(entry) {
-            if (entry.numberOfMessages > 0) {
-                // icon
-                const iconImg = document.createElement('img');
-                iconImg.className = 'icon';
-                iconImg.src = `/images/icons/chat.png`;
+            const iconImg = document.createElement('img');
+            iconImg.className = 'icon';
+            iconImg.src = '/images/icons/chat.png';
+            iconImg.style.opacity = entry.numberOfMessages > 0 ? '85%' : '20%';
 
+            switch (entry.numberOfMessages) {
+                case 0:
+                    iconImg.alt = 'This game has no chat messages';
+                    break;
+                case 1:
+                    iconImg.alt = 'This game has 1 chat message';
+                    break;
+                default:
+                    iconImg.alt = `This game has ${entry.numberOfMessages} chat messages`;
+                    break;
+            }
+
+            const chatDiv = document.createElement('div');
+            chatDiv.id = `chat-messages-${entry.gameId}`;
+            chatDiv.append(iconImg);
+            if (entry.numberOfMessages > 0) {
                 // number of messages in circle
                 // TODO: use formatNotificationCircleCounter
                 const circleDiv = document.createElement('div');
-                circleDiv.classList.add('notification-counter-circle', 'number-of-games-circle');
+                circleDiv.classList.add('counter-circle', 'game-item-counter-circle');
                 if (entry.numberOfMessages > 9) {
                     circleDiv.innerText = '9+';
                 } else {
                     circleDiv.innerText = entry.numberOfMessages.toString();
                 }
 
-                const chatDiv = document.createElement('div');
-                chatDiv.append(iconImg, circleDiv);
+                chatDiv.append(circleDiv);
                 circleDiv.style.visibility = 'visible';
-                return chatDiv;
-            } else {
-                return null;
             }
+            addToolTip(chatDiv, iconImg.alt);
+            return chatDiv;
         }
 
         /**
@@ -276,13 +289,15 @@ class MyGamesPage extends InfiniteScrollPage {
             const chatIndicatorPane = buildDivWithClass('indicator-pane');
             const outcomeIndicatorPane = buildDivWithClass('indicator-pane');
             const ratingDeltaIndicatorPane = buildDivWithClass('indicator-pane');
+            const analyzedIndicatorPane = buildDivWithClass('indicator-pane');
             const rightPane = buildDivWithClass('right-pane');
-            const item = buildAnchorWithClass(entry.gameUrl,null, 'my-game-item');
+            const item = buildAnchorWithClass(entry.gameUrl, null, 'my-game-item');
 
             item.append(
                 variantPane,
                 timeControlPane,
                 middlePane,
+                analyzedIndicatorPane,
                 chatIndicatorPane,
                 ratingDeltaIndicatorPane,
                 outcomeIndicatorPane,
@@ -317,10 +332,7 @@ class MyGamesPage extends InfiniteScrollPage {
             middlePane.append(...middlePaneItems);
 
             // number of messages indicator pane
-            const chatDiv = buildChatMessagesDiv(entry);
-            if (chatDiv != null) {
-                chatIndicatorPane.append(chatDiv);
-            }
+            chatIndicatorPane.append(buildChatMessagesDiv(entry));
 
             // rating delta indicator pane
             ratingDeltaIndicatorPane.classList.add('rating-pane');
@@ -329,6 +341,9 @@ class MyGamesPage extends InfiniteScrollPage {
                 ratingDeltaIndicatorPane.append(ratingDiv);
             }
             ratingDeltaIndicatorPane.append(buildRatingModeDiv(entry));
+
+            // analysis indicator pane
+            analyzedIndicatorPane.append(buildAnalyzedIcon(entry.gameId, entry.isAnalyzed));
 
             // outcome indicator pane
             const outcomeDiv = buildUserOutcomeDiv(entry);
