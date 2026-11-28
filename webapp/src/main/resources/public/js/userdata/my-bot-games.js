@@ -135,9 +135,7 @@ class MyBotGamesPage extends InfiniteScrollPage {
             if (entry.variant === Variant.XIANGQI && entry.hasCustomStartFen) {
                 customFenIndicatorPane.append(buildCustomFenIcon(entry));
             }
-            if (entry.isAnalyzed) {
-                analyzedIndicatorPane.append(buildAnalyzedIcon(entry.gameId));
-            }
+            analyzedIndicatorPane.append(buildAnalyzedIcon(entry.gameId, entry.isAnalyzed));
 
             // outcome indicator pane
             const outcomeDiv = buildUserOutcomeDiv(entry);

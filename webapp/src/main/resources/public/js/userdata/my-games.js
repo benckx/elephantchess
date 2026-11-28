@@ -176,15 +176,18 @@ class MyGamesPage extends InfiniteScrollPage {
         /**
          *
          * @param entry {GameEntryDto}
-         * @returns {HTMLDivElement|null}
+         * @returns {HTMLDivElement}
          */
         function buildChatMessagesDiv(entry) {
-            if (entry.numberOfMessages > 0) {
-                // icon
-                const iconImg = document.createElement('img');
-                iconImg.className = 'icon';
-                iconImg.src = `/images/icons/chat.png`;
+            const iconImg = document.createElement('img');
+            iconImg.className = 'icon';
+            iconImg.src = '/images/icons/chat.png';
+            iconImg.alt = entry.numberOfMessages > 0 ? 'This game has chat messages' : 'This game has no chat messages';
+            iconImg.style.opacity = entry.numberOfMessages > 0 ? '85%' : '20%';
 
+            const chatDiv = document.createElement('div');
+            chatDiv.append(iconImg);
+            if (entry.numberOfMessages > 0) {
                 // number of messages in circle
                 // TODO: use formatNotificationCircleCounter
                 const circleDiv = document.createElement('div');
@@ -195,13 +198,10 @@ class MyGamesPage extends InfiniteScrollPage {
                     circleDiv.innerText = entry.numberOfMessages.toString();
                 }
 
-                const chatDiv = document.createElement('div');
-                chatDiv.append(iconImg, circleDiv);
+                chatDiv.append(circleDiv);
                 circleDiv.style.visibility = 'visible';
-                return chatDiv;
-            } else {
-                return null;
             }
+            return chatDiv;
         }
 
         /**
@@ -319,10 +319,7 @@ class MyGamesPage extends InfiniteScrollPage {
             middlePane.append(...middlePaneItems);
 
             // number of messages indicator pane
-            const chatDiv = buildChatMessagesDiv(entry);
-            if (chatDiv != null) {
-                chatIndicatorPane.append(chatDiv);
-            }
+            chatIndicatorPane.append(buildChatMessagesDiv(entry));
 
             // rating delta indicator pane
             ratingDeltaIndicatorPane.classList.add('rating-pane');
@@ -333,9 +330,7 @@ class MyGamesPage extends InfiniteScrollPage {
             ratingDeltaIndicatorPane.append(buildRatingModeDiv(entry));
 
             // analysis indicator pane
-            if (entry.isAnalyzed) {
-                analyzedIndicatorPane.append(buildAnalyzedIcon(entry.gameId));
-            }
+            analyzedIndicatorPane.append(buildAnalyzedIcon(entry.gameId, entry.isAnalyzed));
 
             // outcome indicator pane
             const outcomeDiv = buildUserOutcomeDiv(entry);

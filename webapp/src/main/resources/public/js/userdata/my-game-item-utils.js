@@ -19,15 +19,23 @@
 
 /**
  * @param gameId {string}
+ * @param isAnalyzed {boolean}
  * @returns {HTMLDivElement}
  */
-function buildAnalyzedIcon(gameId) {
-    const iconImg = buildImg('/images/icons/stats.png', 'icon');
-    iconImg.alt = 'This game is analyzed';
-    iconImg.style.opacity = '75%';
+function buildAnalyzedIcon(gameId, isAnalyzed) {
+    const label = isAnalyzed ? 'This game is analyzed' : 'This game is not analyzed';
+    const iconImg = buildImg('/images/icons/pie-chart.png', 'icon');
+    iconImg.alt = label;
+    iconImg.style.opacity = isAnalyzed ? '85%' : '20%';
 
     const div = wrapInDiv(iconImg);
+    div.classList.add('analysis-indicator');
     div.id = `analyzed-${gameId}`;
-    addToolTip(div, 'This game is analyzed');
+    if (isAnalyzed) {
+        const validIcon = buildImg('/images/icons/right-icon.png', 'analysis-valid-icon');
+        validIcon.alt = '';
+        div.append(validIcon);
+    }
+    addToolTip(div, label);
     return div;
 }

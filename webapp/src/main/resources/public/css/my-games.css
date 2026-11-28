@@ -55,8 +55,7 @@
 }
 
 .my-game-item .indicator-pane {
-    width: 94px;
-    flex: 0 0 94px;
+    flex: 0 0 72px;
 }
 
 .my-game-item .is-ongoing-indicator-container {
