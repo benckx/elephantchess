@@ -21,7 +21,7 @@
     margin-top: 100px;
 }
 
-.number-of-games-circle {
+.game-item-counter-circle {
     color: white;
     background-color: #022e7d;
     font-size: 12px;
@@ -84,7 +84,7 @@
         height: 106px;
     }
 
-    .number-of-games-circle {
+    .game-item-counter-circle {
         margin-top: -17px;
         margin-left: 28px;
         font-size: 16px;

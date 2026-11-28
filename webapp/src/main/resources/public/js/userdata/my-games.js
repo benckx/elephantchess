@@ -191,7 +191,7 @@ class MyGamesPage extends InfiniteScrollPage {
                 // number of messages in circle
                 // TODO: use formatNotificationCircleCounter
                 const circleDiv = document.createElement('div');
-                circleDiv.classList.add('notification-counter-circle', 'number-of-games-circle');
+                circleDiv.classList.add('counter-circle', 'game-item-counter-circle');
                 if (entry.numberOfMessages > 9) {
                     circleDiv.innerText = '9+';
                 } else {
