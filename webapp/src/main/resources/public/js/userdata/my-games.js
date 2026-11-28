@@ -182,10 +182,22 @@ class MyGamesPage extends InfiniteScrollPage {
             const iconImg = document.createElement('img');
             iconImg.className = 'icon';
             iconImg.src = '/images/icons/chat.png';
-            iconImg.alt = entry.numberOfMessages > 0 ? 'This game has chat messages' : 'This game has no chat messages';
             iconImg.style.opacity = entry.numberOfMessages > 0 ? '85%' : '20%';
 
+            switch (entry.numberOfMessages) {
+                case 0:
+                    iconImg.alt = 'This game has no chat messages';
+                    break;
+                case 1:
+                    iconImg.alt = 'This game has 1 chat message';
+                    break;
+                default:
+                    iconImg.alt = `This game has ${entry.numberOfMessages} chat messages`;
+                    break;
+            }
+
             const chatDiv = document.createElement('div');
+            chatDiv.id = `chat-messages-${entry.gameId}`;
             chatDiv.append(iconImg);
             if (entry.numberOfMessages > 0) {
                 // number of messages in circle
@@ -201,6 +213,7 @@ class MyGamesPage extends InfiniteScrollPage {
                 chatDiv.append(circleDiv);
                 circleDiv.style.visibility = 'visible';
             }
+            addToolTip(chatDiv, iconImg.alt);
             return chatDiv;
         }
 
@@ -278,7 +291,7 @@ class MyGamesPage extends InfiniteScrollPage {
             const ratingDeltaIndicatorPane = buildDivWithClass('indicator-pane');
             const analyzedIndicatorPane = buildDivWithClass('indicator-pane');
             const rightPane = buildDivWithClass('right-pane');
-            const item = buildAnchorWithClass(entry.gameUrl,null, 'my-game-item');
+            const item = buildAnchorWithClass(entry.gameUrl, null, 'my-game-item');
 
             item.append(
                 variantPane,
