@@ -75,8 +75,11 @@ class LobbyClient {
         const body = {
             gameIds: gameIds.map((gameId) => ({type: gameId.type, id: gameId.id}))
         };
+
         postAndHandle('/api/lobby/latest-games-update', body, (json) => {
-            cb(json.entries.map((entry) => new GameMetadataDto({...entry, finalFen: entry.fen})));
+            cb(json.entries.map((entry) => {
+                new GameMetadataDto({...entry, finalFen: entry.fen});
+            }));
         });
     }
 
