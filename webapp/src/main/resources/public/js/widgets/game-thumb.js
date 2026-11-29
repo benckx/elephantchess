@@ -370,37 +370,30 @@ class GameThumb {
     }
 
     /**
-     * Refresh this thumb in-place from a {@link LatestGamesUpdateResponse} entry,
+     * Refresh this thumb in-place from a {@link GameMetadataDto},
      * without re-rendering player names, ratings, ...
      *
-     * @param update {{gameId: GameId, status: string, fen: string, lastUpdated: number, outcome: string|null, isRedOnline: boolean, isBlackOnline: boolean}}
+     * @param gameMetadataDto {GameMetadataDto}
      */
-    refresh(update) {
-        this.boardGui.loadFen(update.fen, true);
-
-        const isPvb = this.metadata != null && this.metadata.gameId.type === GameType.PVB;
-        const inProgress = isStatusInProgress(update.status) || (isPvb && update.status === GameEventType.CREATED);
-        const isLive = inProgress
-            && update.isRedOnline
-            && update.isBlackOnline
-            && (new Date().getTime() - update.lastUpdated) <= 180_000;
+    refresh(gameMetadataDto) {
+        this.boardGui.loadFen(gameMetadataDto.finalFen, true);
 
         const lastUpdatedDiv = this.#findFirst('game-thumb-status');
         if (lastUpdatedDiv != null) {
-            if (isLive) {
+            if (gameMetadataDto.isLive()) {
                 lastUpdatedDiv.innerHTML = LIVE_HTML;
             } else {
-                lastUpdatedDiv.innerHTML = formatGameStatus(update.status);
+                lastUpdatedDiv.innerHTML = formatGameStatus(gameMetadataDto.status);
             }
         }
 
         const lastUpdatedEl = this.#findFirst('game-thumb-last-updated');
-        if (lastUpdatedEl != null && update.lastUpdated > 0) {
-            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(update.lastUpdated);
+        if (lastUpdatedEl != null && gameMetadataDto.lastUpdated > 0) {
+            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(gameMetadataDto.lastUpdated);
         }
 
-        this.#setWinnerStar(update.outcome);
-        this.#setOnlineStatus(update.isRedOnline, update.isBlackOnline);
+        this.#setWinnerStar(gameMetadataDto.outcome);
+        this.#setOnlineStatus(gameMetadataDto.isRedOnline, gameMetadataDto.isBlackOnline);
     }
 
     /**

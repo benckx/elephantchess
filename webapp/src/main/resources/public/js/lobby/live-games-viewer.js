@@ -181,7 +181,7 @@ class LiveGamesViewer {
      * status / lastUpdated from an update payload (lastUpdated must be < 1 min).
      *
      * @param thumb {GameThumb}
-     * @param update {{status: string, lastUpdated: number}}
+     * @param update {GameMetadataDto}
      * @returns {boolean}
      */
     #isUpdateLive(thumb, update) {

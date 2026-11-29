@@ -69,27 +69,14 @@ class LobbyClient {
 
     /**
      * @param gameIds {Array<GameId>}
-     * @param cb {function(Array<{gameId: GameId, status: string, fen: string, lastUpdated: number, outcome: string|null, isRedOnline: boolean, isBlackOnline: boolean}>)}
+     * @param cb {function(Array<GameMetadataDto>)}
      */
     fetchLatestGamesUpdate(gameIds, cb) {
         const body = {
             gameIds: gameIds.map((gameId) => ({type: gameId.type, id: gameId.id}))
         };
         postAndHandle('/api/lobby/latest-games-update', body, (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                const entry = json.entries[i];
-                items.push({
-                    gameId: new GameId(entry.gameId.type, entry.gameId.id),
-                    status: entry.status,
-                    fen: entry.fen,
-                    lastUpdated: Number(entry.lastUpdated),
-                    outcome: entry.outcome ?? null,
-                    isRedOnline: entry.isRedOnline === true,
-                    isBlackOnline: entry.isBlackOnline === true,
-                });
-            }
-            cb(items);
+            cb(json.entries.map((entry) => new GameMetadataDto({...entry, finalFen: entry.fen})));
         });
     }
 
