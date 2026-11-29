@@ -15,8 +15,10 @@ import io.elephantchess.servicelayer.services.analytics.MIN_GENUINE_GUEST_LIFESP
 import io.elephantchess.utils.di.KoinSingleton
 import io.elephantchess.xiangqi.Variant
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @KoinSingleton
 class AdminOverviewService(
@@ -159,28 +161,32 @@ class AdminOverviewService(
 
     suspend fun fetchOverviewTrends(): OverviewTrendResponse {
         val now = Clock.System.now()
-        val latest30DaysStart = now - 30.days
-        val previous30DaysStart = latest30DaysStart - 30.days
 
-        val latest30DaysGames =
-            pvpGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, latest30DaysStart, now) +
-                pvbGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, latest30DaysStart, now)
-        val previous30DaysGames =
-            pvpGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, previous30DaysStart, latest30DaysStart) +
-                pvbGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, previous30DaysStart, latest30DaysStart)
+        suspend fun countGames(from: Instant, to: Instant): Int =
+            pvpGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, from, to) +
+                pvbGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, from, to)
 
-        val latest30DaysPuzzles = puzzleResultDaoService.countPlayedBetween(latest30DaysStart, now)
-        val previous30DaysPuzzles = puzzleResultDaoService.countPlayedBetween(previous30DaysStart, latest30DaysStart)
+        suspend fun countPuzzles(from: Instant, to: Instant): Int =
+            puzzleResultDaoService.countPlayedBetween(from, to)
+
+        suspend fun trend(period: Duration, count: suspend (Instant, Instant) -> Int): OverviewTrendResponse.TrendValue {
+            val latestStart = now - period
+            val previousStart = latestStart - period
+            return OverviewTrendResponse.TrendValue(
+                latest = count(latestStart, now),
+                previous = count(previousStart, latestStart),
+            )
+        }
+
+        suspend fun periodTrends(count: suspend (Instant, Instant) -> Int) =
+            OverviewTrendResponse.PeriodTrends(
+                last7Days = trend(7.days, count),
+                last30Days = trend(30.days, count),
+            )
 
         return OverviewTrendResponse(
-            gamesOver3 = OverviewTrendResponse.TrendValue(
-                latest30Days = latest30DaysGames,
-                previous30Days = previous30DaysGames,
-            ),
-            puzzles = OverviewTrendResponse.TrendValue(
-                latest30Days = latest30DaysPuzzles,
-                previous30Days = previous30DaysPuzzles,
-            ),
+            gamesOver3 = periodTrends(::countGames),
+            puzzles = periodTrends(::countPuzzles),
         )
     }
 

@@ -191,18 +191,17 @@ class AdminOverviewPage extends BasePage {
         });
 
         getAndHandle(`${ADMIN_URL_PREFIX}/overview-trends`, json => {
-            this.#setTrend(
-                'trend-games-over-3-count',
-                'trend-games-over-3-delta',
-                json.gamesOver3.latest30Days,
-                json.gamesOver3.previous30Days
-            );
-            this.#setTrend(
-                'trend-puzzles-count',
-                'trend-puzzles-delta',
-                json.puzzles.latest30Days,
-                json.puzzles.previous30Days
-            );
+            for (const [key, idPrefix] of [['gamesOver3', 'trend-games-over-3'], ['puzzles', 'trend-puzzles']]) {
+                for (const [period, suffix] of [['last7Days', '7d'], ['last30Days', '30d']]) {
+                    const trend = json[key][period];
+                    this.#setTrend(
+                        `${idPrefix}-${suffix}-count`,
+                        `${idPrefix}-${suffix}-delta`,
+                        trend.latest,
+                        trend.previous
+                    );
+                }
+            }
         });
     }
 
@@ -256,18 +255,18 @@ class AdminOverviewPage extends BasePage {
      *
      * @param countElementId {string} - id of the element showing the latest count.
      * @param deltaElementId {string} - id of the element showing the delta.
-     * @param latest30Days {number} - Count over the latest 30 days.
-     * @param previous30Days {number} - Count over the previous 30 days.
+     * @param latest {number} - Count over the latest period.
+     * @param previous {number} - Count over the previous period of the same length.
      * @return {void}
      */
-    #setTrend(countElementId, deltaElementId, latest30Days, previous30Days) {
+    #setTrend(countElementId, deltaElementId, latest, previous) {
         const countElement = document.getElementById(countElementId);
         const deltaElement = document.getElementById(deltaElementId);
-        countElement.innerText = formatNumber(latest30Days);
+        countElement.innerText = formatNumber(latest);
 
         deltaElement.classList.remove('trend-up', 'trend-down', 'trend-flat');
 
-        const delta = latest30Days - previous30Days;
+        const delta = latest - previous;
         if (delta === 0) {
             deltaElement.innerText = '(0)';
             deltaElement.classList.add('trend-flat');
@@ -275,10 +274,10 @@ class AdminOverviewPage extends BasePage {
         }
 
         const sign = delta > 0 ? '+' : '';
-        if (previous30Days === 0) {
+        if (previous === 0) {
             deltaElement.innerText = `(${sign}${formatNumber(delta)})`;
         } else {
-            const pct = ((delta / previous30Days) * 100).toFixed(1);
+            const pct = ((delta / previous) * 100).toFixed(1);
             deltaElement.innerText = `(${sign}${formatNumber(delta)}, ${sign}${pct}%)`;
         }
 
