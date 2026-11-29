@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2026  Encelade SRL
- * Copyright (C) 2026  elephantchess.io
- * Copyright (C) 2026  Benoît Vleminckx (benckx)
+ * Copyright (C) 2023-2026 Encelade SRL
+ * Copyright (C) 2023-2026 elephantchess.io
+ * Copyright (C) 2023-2026 Benoît Vleminckx (benckx)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -104,13 +104,18 @@ test.describe('PvP workflow (two remote guests)', () => {
         // lobby after the first half. newGuestContext loads it once; keep it open
         // through checkmate to verify polling without a reload.
         const spectator = await newGuestContext(browser);
+        const spectatorGameThumb = spectator.page.locator('.latest-pvp-game-thumb').filter({
+            has: spectator.page.locator(`a.board-outer-container-link-mask[href*="?id=${gameId}"]`),
+        });
 
         // --- Spectator mid-game: lobby thumb must show the live indicator ---
         // After the first moves the game is live and recently updated, so the thumb
         // should display the "live" record-button icon (injected by GameThumb.refresh
         // when metadata.isLive() is true). The spectator has not reloaded the page.
-        const spectatorLiveThumb = spectator.page.locator('.latest-pvp-game-thumb img.live-icon').first();
+        const spectatorLiveThumb = spectatorGameThumb.locator('img.live-icon');
         await expect(spectatorLiveThumb).toBeVisible({timeout: 15_000});
+        await expect(spectatorGameThumb.locator('.red-player-status-indicator')).toHaveClass(/online-status-indicator-is-online/);
+        await expect(spectatorGameThumb.locator('.black-player-status-indicator')).toHaveClass(/online-status-indicator-is-online/);
         await captureStep(testInfo, '3-spectator-mid-game', [['spectator', spectator.page]]);
 
         // --- Play the second half to checkmate ---
@@ -134,9 +139,9 @@ test.describe('PvP workflow (two remote guests)', () => {
 
         // --- Spectator end-game: lobby thumb must show the Red winner star ---
         // The polling picks up the outcome from the server and GameThumb.refresh()
-        // calls #setWinnerStar(), which places the blue star in .red-player-wins.
+        // calls #setWinnerStar(), which places the blue star in .white-player-wins.
         // The spectator still has not reloaded the page.
-        const spectatorWinnerStar = spectator.page.locator('.latest-pvp-game-thumb .red-player-wins img').first();
+        const spectatorWinnerStar = spectatorGameThumb.locator('.white-player-wins img');
         await expect(spectatorWinnerStar).toBeVisible({timeout: 15_000});
         await captureStep(testInfo, '5-spectator-end-game', [['spectator', spectator.page]]);
 

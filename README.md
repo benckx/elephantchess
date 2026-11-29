@@ -26,7 +26,8 @@
 # About
 
 [elephantchess.io](https://elephantchess.io) is a web application to play and
-study [Chinese chess](https://en.wikipedia.org/wiki/Xiangqi) (or xiangqi 象棋).
+study [Chinese chess](https://en.wikipedia.org/wiki/Xiangqi) (or Xiangqi, 象棋)
+and [Korean chess](https://en.wikipedia.org/wiki/Janggi) (or Janggi, 將棋, 장기).
 
 By default, the project is under GPL-3.0 license. Libraries (like the Kotlin xiangqi-core or the
 JavaScript [board-gui](https://elephantchess.io/about/developers/board-gui-example)) are under LGPL-3.0 license to allow
@@ -53,6 +54,7 @@ The webapp offers the following features:
 - Manchu chess variant (also called Yitong): Black's pieces are set up and move the same as in xiangqi, but horses,
   cannons, and one of the chariots are absent for Red. The remaining chariot has the combined powers of the chariot,
   horse, and cannon.
+- Janggi (Korean chess), including Player-vs-Bot games with independent Blue and Red starting setups.
 - By default, users are assigned a temporary guest user id. They can also sign up with an email and password to keep
   their data across devices and access all features.
 
@@ -85,13 +87,15 @@ The webapp offers the following features:
   `position fen rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 0` tells the engine to set up the
   board with the given FEN position; and the command `go depth 10` tells the engine to start calculating the best move
   from that position with a search depth of 10.
-- The UCI move notation is similar to the algebraic notation, except that the ranks are 0-based. Therefore, any
-  move can be encoded as 4 characters. For example, move `h3e3` is encoded in UCI as `h2e2`.
+- In this project, move strings called UCI use 0-based ranks for every variant. Therefore, any move can be
+  encoded as 4 characters. For example, algebraic move `h3e3` is encoded internally as `h2e2`.
+  Fairy Stockfish is initialized with `ucci` for gameplay and Janggi fixture generation: on ten-rank boards,
+  this mode uses ranks 0-9. Its `uci` mode uses ranks 1-10 and must not be used for these internal move strings.
 - The WXF notation is the traditional Chinese chess notation (e.g. `C2=5`), widely in use. It's not as convenient
   technically because move can be ambiguous and the files are numbered from the right to the left relative to the
   player (so it's not the same numbers for the red and black players). Therefore, it's not used in code, except for
   labeling moves in the GUI.
-- OTB: Over The Board, i.e. in-person chess games, as opposed to online games.
+- OTB: Over-the-Board, i.e. in-person chess games, as opposed to online games.
 
 # Run Locally
 
@@ -582,10 +586,10 @@ chess (Yitong) variant.
 #### Example 1
 
 ```kotlin
-import io.elephantchess.xiangqi.Board
+import io.elephantchess.xiangqi.XiangqiBoard
 
 fun main() {
-    val board = Board()
+    val board = XiangqiBoard()
     println(board.outputFen())
     println()
     println(board.print())
@@ -676,8 +680,8 @@ implementation "com.github.benckx.elephantchess:seven-kingdoms-core:2.1.2"
 implementation "com.github.benckx.elephantchess:csv-dump-parser:2.1.2"
 ```
 
-Version 2.1.2 requires Java 25. The `seven-kingdoms-core-test-utils` artifact now uses Jackson 3
-(`tools.jackson` packages).
+Version 2.1.2 requires Java 25. The `seven-kingdoms-core-test-utils` artifact now uses Jackson 3 (`tools.jackson`
+packages).
 
 We added a sample project that uses the libraries
 https://github.com/benckx/elephantchess-library-usage
@@ -790,6 +794,8 @@ The same command runs in the CI build.
 
 End-to-end browser tests live under `webapp/src/test/e2e` and use [Playwright](https://playwright.dev). They drive the
 real front-end in a headless Chromium, to test the basic flows of the web app.
+
+The reports is generated and viewable at (for the main branch): https://benckx.github.io/elephantchess/e2e/main/
 
 Requirements:
 

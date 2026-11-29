@@ -6,7 +6,8 @@
           content="Latest updates on elephantchess.io. The website is updated weekly. Last updated November 2026.">
     <meta property="og:url" content="https://elephantchess.io/about/changelog">
     <link rel="stylesheet" href="/css/about-faq.css"/>
-    <script defer src="/js/about/changelog.js"></script>
+    <script defer src="/js/about/anchor-copy-link.js"></script>
+    <script defer src="/js/default-base-page.js"></script>
 </head>
 <body>
 {{body_init}}
@@ -20,8 +21,246 @@
         </a>
     </h1>
     <hr/>
+    <h4>2026-11-29</h4>
+    <ul>
+        <li>
+            Technical changes (admin console)
+            (<a href="https://github.com/benckx/elephantchess/pull/1025" target="_blank">PR #1025</a>)
+        </li>
+    </ul>
+    <h4>2026-11-28</h4>
+    <ul>
+        <li>
+            Prevent persisting empty analyses and disable Analyze for zero-move games
+            (<a href="https://github.com/benckx/elephantchess/issues/114" target="_blank">Issue #114</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/667" target="_blank">PR #667</a>)
+        </li>
+        <li>
+            Technical changes (PvP WebSocket authentication)
+            (<a href="https://github.com/benckx/elephantchess/issues/1023" target="_blank">Issue #1023</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/1024" target="_blank">PR #1024</a>)
+        </li>
+        <li>
+            Show analyzed status in My Games and My Bot Games views
+            (<a href="https://github.com/benckx/elephantchess/issues/170" target="_blank">Issue #170</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/593" target="_blank">PR #593</a>)
+        </li>
+    </ul>
+    <h4>2026-11-23</h4>
+    <ul>
+        <li>
+            Technical changes (database search rate limiting)
+            (<a href="https://github.com/benckx/elephantchess/pull/1022" target="_blank">PR #1022</a>)
+        </li>
+        <li>
+            Technical changes (clean up variant enum logic)
+            (<a href="https://github.com/benckx/elephantchess/pull/1018" target="_blank">PR #1018</a>)
+        </li>
+    </ul>
+    <h4>2026-11-22</h4>
+    <ul>
+        <li>
+            Keep the screen awake on mobile when playing a game or solving puzzles
+            (<a href="https://github.com/benckx/elephantchess/issues/1006" target="_blank">Issue #1006</a>)
+        </li>
+        <li>
+            Add native sharing for puzzle and PvP game links
+            (<a href="https://github.com/benckx/elephantchess/issues/997" target="_blank">Issue #997</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/1010" target="_blank">PR #1010</a>)
+        </li>
+        <li>
+            Modal to pick piece style for new guest users
+            (<a href="https://github.com/benckx/elephantchess/pull/996" target="_blank">Issue #996</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/1009" target="_blank">PR #1009</a>)
+        </li>
+        <li>
+            Fix: The drop down menu z-index should be above the messages masks in the PvP page
+        </li>
+        <li>
+            Technical changes (centralize z-index values)
+            (<a href="https://github.com/benckx/elephantchess/pull/1012" target="_blank">PR #1012</a>)
+        </li>
+        <li>
+            Technical changes (refactor <a href="/database?medium=changelog">Database</a> pages)
+            (<a href="https://github.com/benckx/elephantchess/pull/1017" target="_blank">PR #1017</a>)
+        </li>
+        <li>
+            Technical changes (dependency upgrades)
+            (<a href="https://github.com/benckx/elephantchess/pull/1014" target="_blank">PR #1014</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/1015" target="_blank">PR #1015</a>)
+        </li>
+    </ul>
+    <h4>2026-11-21</h4>
+    <ul>
+        <li>
+            Fix <a href="/database?medium=changelog">Database Search</a> errors for player and event ids
+            (<a href="https://github.com/benckx/elephantchess/pull/1007" target="_blank">PR #1007</a>)
+        </li>
+    </ul>
+    <h4>2026-11-18</h4>
+    <ul>
+        <li>
+            Tehnical change (small refactoring)
+            (<a href="https://github.com/benckx/elephantchess/pull/1005" target="_blank">PR #1005</a>)
+        </li>
+    </ul>
+    <h4>2026-11-15</h4>
+    <ul>
+        <li>
+            Add the ability to permanently delete your account from your
+            <a href="/user/settings?medium=changelog">account settings</a>: personal data is removed and your games,
+            puzzles and ratings are transferred to an anonymized account
+            (<a href="https://github.com/benckx/elephantchess/pull/993" target="_blank">PR #993</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/1000" target="_blank">PR #1000</a>)
+        </li>
+        <li>
+            Technical changes (dependency upgrades)
+            (<a href="https://github.com/benckx/elephantchess/pull/1002" target="_blank">PR #1002</a>)
+        </li>
+    </ul>
+    <h4>2026-11-14</h4>
+    <ul>
+        <li>
+            Add policy page <a href="/about/policy?medium=changelog">Privacy Policy</a>
+            (<a href="https://github.com/benckx/elephantchess/issues/991" target="_blank">PR #991</a>)
+        </li>
+        <li>
+            Technical changes (admin console)
+            (<a href="https://github.com/benckx/elephantchess/issues/994" target="_blank">PR #994</a>)
+        </li>
+    </ul>
+    <h4>2026-11-12</h4>
+    <ul>
+        <li>
+            Allow PvP matchmaking within the same time category (Bullet, Blitz, Rapid, etc.) as an option, in order to
+            improve match making rate.
+            (<a href="https://github.com/benckx/elephantchess/issues/986" target="_blank">Issue #986</a>)
+        </li>
+        <li>
+            Technical changes (configure PWA and TWA, in order to list the webapp on Google Play Store)
+            (<a href="https://github.com/benckx/elephantchess/issues/989" target="_blank">Issue #989</a>)
+        </li>
+    </ul>
+    <h4>2026-11-11</h4>
+    <ul>
+        <li>
+            Automate bounced emails detection
+            (<a href="https://github.com/benckx/elephantchess/pull/985" target="_blank">PR #985</a>)
+        </li>
+    </ul>
+    <h4>2026-11-09</h4>
+    <ul>
+        <li>
+            Fix <a href="/database?medium=changelog">Database Search</a> option "Playing Red"
+            (<a href="https://github.com/benckx/elephantchess/pull/979" target="_blank">PR #979</a>)
+        </li>
+        <li>
+            Add a JavaScript to take screenshots of the board, no UI yet
+            (<a href="https://github.com/benckx/elephantchess/pull/981" target="_blank">PR #981</a>)
+        </li>
+        <li>
+            Drop footer from all the test board pages
+            (<a href="https://github.com/benckx/elephantchess/pull/982" target="_blank">PR #982</a>)
+        </li>
+        <li>
+            Technical change (re-organize HTML page routing)
+            (<a href="https://github.com/benckx/elephantchess/pull/983" target="_blank">PR #982</a>)
+        </li>
+    </ul>
+    <h4>2026-11-08</h4>
+    <ul>
+        <li>
+            Add contributors and last-edit metadata to
+            <a href="/database/player/Wang_Tianyi?medium=changelog">Database player profile pages</a>
+            (<a href="https://github.com/benckx/elephantchess/pull/595" target="_blank">PR #595</a>)
+        </li>
+        <li>
+            Add copy-link icons to section headings on the <a href="/about/faq?medium=changelog">FAQ</a> and
+            <a href="/about/roadmap?medium=changelog">Roadmap</a> pages
+            (<a href="https://github.com/benckx/elephantchess/pull/974" target="_blank">PR #974</a>)
+        </li>
+        <li>
+            Group <a href="/about/roadmap?medium=changelog">roadmap page</a> under visible section headings and show
+            aggregated +1/-1 votes in admin feedback. Add space between sections and end-to-end coverage for voting
+            and feedback on Roadmap and FAQ. Fix the Janggi symbol in admin variant feeds.
+            (<a href="https://github.com/benckx/elephantchess/pull/972" target="_blank">PR #972</a>)
+        </li>
+        <li>
+            Technical change (move jOOQ generation code and resolve some warnings)
+            (<a href="https://github.com/benckx/elephantchess/pull/975" target="_blank">PR #975</a>)
+        </li>
+        <li>
+            Technical changes (dependency upgrades)
+            (<a href="https://github.com/benckx/elephantchess/pull/976" target="_blank">PR #976</a>,
+            <a href="https://github.com/benckx/elephantchess/pull/977" target="_blank">PR #977</a>)
+        </li>
+    </ul>
+    <h4>2026-11-07</h4>
+    <ul>
+        <li>
+            Add an admin page to list move annotation failures and clean affected game analyses; store background
+            analysis exceptions with their game id and original stack trace
+            (<a href="https://github.com/benckx/elephantchess/pull/968" target="_blank">PR #968</a>)
+        </li>
+        <li>
+            Style adjustements (PvB modal, Janggi check and selected pieces indicators, rook pictogram size, fixed
+            swapped curvise symbols for horse and elephant)
+            (<a href="https://github.com/benckx/elephantchess/pull/966" target="_blank">PR #966</a>)
+        </li>
+    </ul>
+    <h4>2026-11-06</h4>
+    <ul>
+        <li>
+            Add Janggi Player-vs-Bot games with independent Blue and Red starting setups
+            (<a href="https://github.com/benckx/elephantchess/pull/962" target="_blank">PR #962</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/937" target="_blank">Issue #937</a>)
+        </li>
+        <li>
+            Technical changes (admin console)
+            (<a href="https://github.com/benckx/elephantchess/pull/964" target="_blank">PR #964</a>)
+        </li>
+    </ul>
+    <h4>2026-11-05</h4>
+    <ul>
+        <li>
+            Add Janggi starting setup generators and setup pickers to preview all 25 combinations in the
+            <a href="/how-to-play-janggi?medium=changelog">How to Play Janggi</a> page
+            (<a href="https://github.com/benckx/elephantchess/pull/960" target="_blank">PR #960</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/956" target="_blank">Issue #956</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/285" target="_blank">Issue #285</a>)
+        </li>
+    </ul>
+    <h4>2026-11-04</h4>
+    <ul>
+        <li>
+            Implement Janggi rules in the Kotlin core and share board state across Xiangqi, Manchu, and Janggi
+            (<a href="https://github.com/benckx/elephantchess/pull/955" target="_blank">PR #955</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/936" target="_blank">Issue #936</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/285" target="_blank">Issue #285</a>)
+        </li>
+        <li>
+            Add an interactive <a href="/how-to-play-janggi?medium=changelog">guide to Janggi rules and piece moves</a>
+            (<a href="https://github.com/benckx/elephantchess/pull/953" target="_blank">PR #953</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/285" target="_blank">Issue #285</a>)
+        </li>
+    </ul>
+    <h4>2026-11-03</h4>
+    <ul>
+        <li>
+            Implement front-end Janggi board: <a href="/janggi-test-board?medium=changelog">Janggi Test Board</a>
+            (<a href="https://github.com/benckx/elephantchess/pull/948" target="_blank">PR #948</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/934" target="_blank">Issue #934</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/285" target="_blank">Issue #285</a>)
+        </li>
+    </ul>
     <h4>2026-11-02</h4>
     <ul>
+        <li>
+            Add westernized Janggi pieces
+            (<a href="https://github.com/benckx/elephantchess/pull/943" target="_blank">PR #943</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/942" target="_blank">Issue #942</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/285" target="_blank">Issue #285</a>)
+        </li>
         <li>
             Add shuffle button to randomize Featured Players on Database search page
             (<a href="https://github.com/benckx/elephantchess/pull/611" target="_blank">PR #611</a>,
@@ -30,6 +269,11 @@
     </ul>
     <h4>2026-11-01</h4>
     <ul>
+        <li>
+            Use neutral White/Black colors in the core rules while preserving variant-specific colors in the UI
+            (<a href="https://github.com/benckx/elephantchess/pull/939" target="_blank">PR #939</a>,
+            <a href="https://github.com/benckx/elephantchess/issues/935" target="_blank">Issue #935</a>)
+        </li>
         <li>
             Add Janggi piece asset generator and initial octagon piece sets, in both "cursive" and "modern" styles
             (<a href="https://github.com/benckx/elephantchess/pull/933" target="_blank">PR #933</a>,
@@ -3180,7 +3424,7 @@
             (<a href="https://github.com/benckx/elephantchess.io/issues/199" target="_blank">issue #199</a>)
         </li>
         <li>
-            Add a <a href="https://www.paypal.com/paypalme/benckx/4" target="_blank">PayPal</a> link for donations
+            Add a <a href="https://www.paypal.com/paypalme/benckx/5" target="_blank">PayPal</a> link for donations
         </li>
         <li>
             Mention PVB on the <a href="/about">About page</a>

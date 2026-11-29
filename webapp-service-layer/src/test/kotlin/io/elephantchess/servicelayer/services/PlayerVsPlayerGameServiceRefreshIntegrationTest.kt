@@ -68,12 +68,14 @@ class PlayerVsPlayerGameServiceRefreshIntegrationTest : ServiceTest() {
 
             val sessionA1 = startSession(gameA, userId1)
             val sessionA2 = startSession(gameA, userId2)
+            val sessionASpectator = startSession(gameA, userId3)
             val sessionB1 = startSession(gameB, userId3)
             val sessionB2 = startSession(gameB, userId4)
+            val sessions = listOf(sessionA1, sessionA2, sessionASpectator, sessionB1, sessionB2)
 
             try {
                 pvpGameService.refreshPlayerVsPlayerSessions()
-                listOf(sessionA1, sessionA2, sessionB1, sessionB2).forEach { it.channel.drain() }
+                sessions.forEach { it.channel.drain() }
 
                 // First synchronized refresh: both games receive their first moves.
                 playMove(gameA, userId1, movesA.uciMoves[0])
@@ -81,11 +83,13 @@ class PlayerVsPlayerGameServiceRefreshIntegrationTest : ServiceTest() {
 
                 val updateA1 = sessionA1.channel.awaitUpdate(movesA.uciMoves[0], 1)
                 val updateA2 = sessionA2.channel.awaitUpdate(movesA.uciMoves[0], 1)
+                val updateASpectator = sessionASpectator.channel.awaitUpdate(movesA.uciMoves[0], 1)
                 val updateB1 = sessionB1.channel.awaitUpdate(movesB.uciMoves[0], 1)
                 val updateB2 = sessionB2.channel.awaitUpdate(movesB.uciMoves[0], 1)
 
                 assertMoveUpdate(updateA1, movesA, 1)
                 assertMoveUpdate(updateA2, movesA, 1)
+                assertMoveUpdate(updateASpectator, movesA, 1)
                 assertMoveUpdate(updateB1, movesB, 1)
                 assertMoveUpdate(updateB2, movesB, 1)
 
@@ -94,18 +98,20 @@ class PlayerVsPlayerGameServiceRefreshIntegrationTest : ServiceTest() {
 
                 // Second synchronized refresh: both games advance again.
                 pvpGameService.refreshPlayerVsPlayerSessions()
-                listOf(sessionA1, sessionA2, sessionB1, sessionB2).forEach { it.channel.drain() }
+                sessions.forEach { it.channel.drain() }
 
                 playMove(gameA, userId2, movesA.uciMoves[1])
                 playMove(gameB, userId4, movesB.uciMoves[1])
 
                 val updateA1Second = sessionA1.channel.awaitUpdate(movesA.uciMoves[1], 2)
                 val updateA2Second = sessionA2.channel.awaitUpdate(movesA.uciMoves[1], 2)
+                val updateASpectatorSecond = sessionASpectator.channel.awaitUpdate(movesA.uciMoves[1], 2)
                 val updateB1Second = sessionB1.channel.awaitUpdate(movesB.uciMoves[1], 2)
                 val updateB2Second = sessionB2.channel.awaitUpdate(movesB.uciMoves[1], 2)
 
                 assertMoveUpdate(updateA1Second, movesA, 2)
                 assertMoveUpdate(updateA2Second, movesA, 2)
+                assertMoveUpdate(updateASpectatorSecond, movesA, 2)
                 assertMoveUpdate(updateB1Second, movesB, 2)
                 assertMoveUpdate(updateB2Second, movesB, 2)
 
@@ -114,29 +120,24 @@ class PlayerVsPlayerGameServiceRefreshIntegrationTest : ServiceTest() {
 
                 // Third refresh: only game A advances; game B stays untouched.
                 pvpGameService.refreshPlayerVsPlayerSessions()
-                listOf(sessionA1, sessionA2, sessionB1, sessionB2).forEach { it.channel.drain() }
+                sessions.forEach { it.channel.drain() }
 
                 playMove(gameA, userId1, movesA.uciMoves[2])
 
                 val updateA1Third = sessionA1.channel.awaitUpdate(movesA.uciMoves[2], 3)
                 val updateA2Third = sessionA2.channel.awaitUpdate(movesA.uciMoves[2], 3)
+                val updateASpectatorThird = sessionASpectator.channel.awaitUpdate(movesA.uciMoves[2], 3)
 
                 assertMoveUpdate(updateA1Third, movesA, 3)
                 assertMoveUpdate(updateA2Third, movesA, 3)
+                assertMoveUpdate(updateASpectatorThird, movesA, 3)
                 assertTrue(sessionB1.channel.tryReceive().isFailure, "game B session should not receive a game A update")
                 assertTrue(sessionB2.channel.tryReceive().isFailure, "game B session should not receive a game A update")
 
                 assertEquals(3, pvpGameService.fetchGame(gameA).moveIndex)
                 assertEquals(2, pvpGameService.fetchGame(gameB).moveIndex)
             } finally {
-                listOf(
-                    sessionA1,
-                    sessionA2,
-                    sessionB1,
-                    sessionB2,
-                ).forEach {
-                    pvpGameService.closePlayerVsPlayerSession(it.sessionId)
-                }
+                sessions.forEach { pvpGameService.closePlayerVsPlayerSession(it.sessionId) }
             }
         }
 

@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2026  Encelade SRL
- * Copyright (C) 2026  elephantchess.io
- * Copyright (C) 2026  Benoît Vleminckx (benckx)
+ * Copyright (C) 2023-2026 Encelade SRL
+ * Copyright (C) 2023-2026 elephantchess.io
+ * Copyright (C) 2023-2026 Benoît Vleminckx (benckx)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -77,7 +77,7 @@ class PgnParser extends MoveParser {
         }
 
         let resultCandidates = [new ResultCandidate()];
-        let color = Color.RED;
+        let color = Color.WHITE;
         let annotations = [];
 
         this.tokenize().forEach(token => {
@@ -130,7 +130,7 @@ class PgnParser extends MoveParser {
 
             let pieceWithColor;
             switch (color) {
-                case Color.RED:
+                case Color.WHITE:
                     pieceWithColor = piece.toUpperCase();
                     break;
                 case Color.BLACK:

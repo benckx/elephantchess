@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2026  Encelade SRL
- * Copyright (C) 2026  elephantchess.io
- * Copyright (C) 2026  Benoît Vleminckx (benckx)
+ * Copyright (C) 2023-2026 Encelade SRL
+ * Copyright (C) 2023-2026 elephantchess.io
+ * Copyright (C) 2023-2026 Benoît Vleminckx (benckx)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,12 +21,12 @@ class TestBoardPage extends BasePage {
 
     constructor() {
         super();
-        const boardGui = createWebappBoardGui();
-        const isManchu = getQueryParam('variant') === 'manchu';
-        boardGui.loadFen(isManchu ? MANCHU_START_FEN : DEFAULT_START_FEN);
+        const boardGui = createWebappBoardGui({variant: Variant.JANGGI});
+        boardGui.loadFen(JANGGI_START_FEN);
 
         const moveTreeWidget = new MoveTreeWidget({
             containerId: 'move-tree-container',
+            variant: Variant.JANGGI,
             ...moveTreeResizeCookiePersistence('simple-board', 'move-tree-container')
         });
         moveTreeWidget.addNavigationPanel({
@@ -37,6 +37,7 @@ class TestBoardPage extends BasePage {
             containerId: 'move-history-navigation-panel',
             isDownloadButtonEnabled: true
         });
+        moveTreeWidget.startFen = JANGGI_START_FEN;
         moveTreeWidget.boardWidget = boardGui;
 
         boardGui.addAfterMoveListener((move) => {
@@ -44,10 +45,6 @@ class TestBoardPage extends BasePage {
         });
 
         new SettingsGui(boardGui, moveTreeWidget);
-
-        if (isManchu) {
-            document.getElementById('manchu-explanation').style.display = 'block';
-        }
     }
 
 }

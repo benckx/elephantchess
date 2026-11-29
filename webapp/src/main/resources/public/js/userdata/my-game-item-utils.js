@@ -17,25 +17,25 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-class ChangelogPage extends BasePage {
+/**
+ * @param gameId {string}
+ * @param isAnalyzed {boolean}
+ * @returns {HTMLDivElement}
+ */
+function buildAnalyzedIcon(gameId, isAnalyzed) {
+    const label = isAnalyzed ? 'This game is analyzed' : 'This game is not analyzed';
+    const iconImg = buildImg('/images/icons/pie-chart.png', 'icon');
+    iconImg.alt = label;
+    iconImg.style.opacity = isAnalyzed ? '85%' : '20%';
 
-    constructor() {
-        super();
-
-        // copy-paste anchor url upon clicking on the icons
-        getElementsByClassNameArray('anchor-copy-link').forEach((link) => {
-            link.addEventListener('click', (event) => {
-                event.preventDefault();
-
-                const target = link.dataset.anchorTarget;
-                if (!target) return;
-
-                const url = `${getFullHost()}${window.location.pathname}#${target}`;
-                copyTextToClipboardAndNotify(url, 'Link copied to clipboard!');
-            });
-        });
+    const div = wrapInDiv(iconImg);
+    div.classList.add('analysis-indicator');
+    div.id = `analyzed-${gameId}`;
+    if (isAnalyzed) {
+        const validIcon = buildImg('/images/icons/right-icon.png', 'analysis-valid-icon');
+        validIcon.alt = '';
+        div.append(validIcon);
     }
-
+    addToolTip(div, label);
+    return div;
 }
-
-window.onload = () => new ChangelogPage();
