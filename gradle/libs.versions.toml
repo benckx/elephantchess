@@ -1,9 +1,9 @@
 [versions]
 kotlin = "2.4.21"
 coroutines = "1.11.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 koinCore = "4.2.2"
-postgresql = "42.7.14"
+postgresql = "42.7.15"
 liquibase = "5.0.4"
 jooq = "3.21.10"
 h2 = "2.5.252"
