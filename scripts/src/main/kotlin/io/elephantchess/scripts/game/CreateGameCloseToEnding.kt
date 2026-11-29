@@ -53,8 +53,8 @@ object CreateGameCloseToEnding : KoinScriptInit() {
 
             // set up users
             createTestUserIfNotExists(4, randomizeRatings = false)
-            val user1 = userDaoService.findByUserName("test4")!!
-            val user2 = userDaoService.findByUserName("benckx")!!
+            val user1 = userDaoService.findByEmail("test4@protonmail.com") ?: error("user test4@protonmail.com not found")
+            val user2 = userDaoService.findByUserName("benckx") ?: error("user benckx not found")
 
             // create games
             repeat(instances) {

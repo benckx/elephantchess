@@ -370,27 +370,58 @@ class GameThumb {
     }
 
     /**
-     * Refresh this thumb in-place from a {@link LatestGamesUpdateResponse} entry,
+     * Refresh this thumb in-place from a {@link GameMetadataDto},
      * without re-rendering player names, ratings, ...
      *
-     * @param update {{gameId: GameId, status: string, fen: string, lastUpdated: number}}
+     * @param gameMetadataDto {GameMetadataDto}
      */
-    refresh(update) {
-        this.boardGui.loadFen(update.fen, true);
+    refresh(gameMetadataDto) {
+        this.boardGui.loadFen(gameMetadataDto.finalFen, true);
 
         const lastUpdatedDiv = this.#findFirst('game-thumb-status');
         if (lastUpdatedDiv != null) {
-            if (this.metadata != null && this.metadata.isLive()) {
+            if (gameMetadataDto.isLive()) {
                 lastUpdatedDiv.innerHTML = LIVE_HTML;
             } else {
-                lastUpdatedDiv.innerHTML = formatGameStatus(update.status);
+                lastUpdatedDiv.innerHTML = formatGameStatus(gameMetadataDto.status);
             }
         }
 
         const lastUpdatedEl = this.#findFirst('game-thumb-last-updated');
-        if (lastUpdatedEl != null && update.lastUpdated > 0) {
-            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(update.lastUpdated);
+        if (lastUpdatedEl != null && gameMetadataDto.lastUpdated > 0) {
+            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(gameMetadataDto.lastUpdated);
         }
+
+        this.#setWinnerStar(gameMetadataDto.outcome);
+        this.#setOnlineStatus(gameMetadataDto.isRedOnline, gameMetadataDto.isBlackOnline);
+    }
+
+    /**
+     * @param outcome {string|null}
+     */
+    #setWinnerStar(outcome) {
+        const redElement = this.#findFirst('white-player-wins');
+        const blackElement = this.#findFirst('black-player-wins');
+        if (redElement == null || blackElement == null) return;
+        redElement.innerHTML = '';
+        blackElement.innerHTML = '';
+        if (outcome === Outcome.WHITE_WINS) {
+            redElement.innerHTML = WINNER_BLUE_STAR_HTML;
+        } else if (outcome === Outcome.BLACK_WINS) {
+            blackElement.innerHTML = WINNER_BLUE_STAR_HTML;
+        }
+    }
+
+    /**
+     * @param isRedOnline {boolean}
+     * @param isBlackOnline {boolean}
+     */
+    #setOnlineStatus(isRedOnline, isBlackOnline) {
+        const redElement = this.#findFirst('red-player-status-indicator');
+        const blackElement = this.#findFirst('black-player-status-indicator');
+        if (redElement == null || blackElement == null) return;
+        redElement.classList.toggle(IS_ONLINE_CSS_CLASS, isRedOnline);
+        blackElement.classList.toggle(IS_ONLINE_CSS_CLASS, isBlackOnline);
     }
 
     /**

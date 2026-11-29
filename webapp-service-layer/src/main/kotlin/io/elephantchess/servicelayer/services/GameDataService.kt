@@ -29,6 +29,7 @@ import io.elephantchess.servicelayer.exceptions.PreConditionFailedException
 import io.elephantchess.servicelayer.utils.collectMoveAnnotations
 import io.elephantchess.servicelayer.utils.ops.safeQueryForDepth
 import io.elephantchess.utils.di.KoinSingleton
+import io.elephantchess.xiangqi.Color.BLACK
 import io.elephantchess.xiangqi.Color.WHITE
 import io.elephantchess.xiangqi.Variant
 import io.elephantchess.xiangqi.XiangqiBoard
@@ -631,19 +632,34 @@ class GameDataService(
         val pvpGames = pvpGameDaoService.fetchCurrentStatusAndFen(idsByType[PVP].orEmpty())
         val pvbGames = pvbGameDaoService.fetchCurrentStatusAndFen(idsByType[PVB].orEmpty())
 
+        val pvpUserIds = pvpGames.flatMap { game -> listOf(game.redUserId(), game.blackUserId()) }.filterNotNull()
+        val pvbUserIds = pvbGames.mapNotNull { game -> game.userId }
+        val allUserIds = (pvpUserIds + pvbUserIds).distinct()
+        val onlineUserIds = userService.areOnline(allUserIds).onlineUserIds
+
         val entries = pvpGames.map { game ->
+            val redUserId = game.redUserId()
+            val blackUserId = game.blackUserId()
             LatestGamesUpdateResponse.Entry(
                 gameId = GameId(PVP, game.id),
                 status = game.gameStatus,
                 fen = game.currentFen,
                 lastUpdated = game.lastUpdated.toEpochMilliseconds(),
+                outcome = game.outcome,
+                isRedOnline = redUserId in onlineUserIds,
+                isBlackOnline = blackUserId in onlineUserIds,
             )
         } + pvbGames.map { game ->
+            val userId = game.userId
+            val isUserOnline = userId in onlineUserIds
             LatestGamesUpdateResponse.Entry(
                 gameId = GameId(PVB, game.id),
                 status = game.gameStatus,
                 fen = game.currentFen,
                 lastUpdated = game.lastUpdated.toEpochMilliseconds(),
+                outcome = game.outcome,
+                isRedOnline = if (game.userColor == WHITE) isUserOnline else true,
+                isBlackOnline = if (game.userColor == BLACK) isUserOnline else true,
             )
         }
 

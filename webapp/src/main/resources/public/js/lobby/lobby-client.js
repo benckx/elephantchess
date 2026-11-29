@@ -45,11 +45,7 @@ class LobbyClient {
      */
     listLastPvpGames(limit, cb) {
         getAndHandle('/api/game-data/list-latest-pvp-games?limit=' + limit, (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                items.push(new GameMetadataDto(json.entries[i]));
-            }
-            cb(items);
+            cb(json.entries.map((entry) => new GameMetadataDto(entry)));
         });
     }
 
@@ -59,65 +55,51 @@ class LobbyClient {
      */
     listLastPvbGames(limit, cb) {
         getAndHandle('/api/game-data/list-latest-pvb-games?limit=' + limit + '&excludeAutoResigned=true', (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                items.push(new GameMetadataDto(json.entries[i]));
-            }
-            cb(items);
+            cb(json.entries.map((entry) => new GameMetadataDto(entry)));
         });
     }
 
     /**
      * @param gameIds {Array<GameId>}
-     * @param cb {function(Array<{gameId: GameId, status: string, fen: string, lastUpdated: number}>)}
+     * @param cb {function(Array<GameMetadataDto>)}
      */
     fetchLatestGamesUpdate(gameIds, cb) {
         const body = {
             gameIds: gameIds.map((gameId) => ({type: gameId.type, id: gameId.id}))
         };
+
         postAndHandle('/api/lobby/latest-games-update', body, (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                const entry = json.entries[i];
-                items.push({
-                    gameId: new GameId(entry.gameId.type, entry.gameId.id),
-                    status: entry.status,
-                    fen: entry.fen,
-                    lastUpdated: Number(entry.lastUpdated),
-                });
-            }
-            cb(items);
+            const entries = json.entries.map((entry) =>
+                new GameMetadataDto({...entry, finalFen: entry.fen}));
+
+            cb(entries);
         });
     }
 
     /**
-     * @param cb {function([UpcomingEventDto])}
+     * @param cb {function(Array<UpcomingEventDto>)}
      */
     listUpcomingEvents(cb) {
         getAndHandle('/api/lobby/upcoming-events', (json) => {
-            const items = [];
-            for (let i = 0; i < json.events.length; i++) {
-                items.push(new UpcomingEventDto(json.events[i]));
-            }
-            cb(items);
+            cb(json.events.map((event) => new UpcomingEventDto(event)));
         });
     }
 
     /**
-     * @param cb {function(GetSupportersResponse)}
+     * @param cb {function(Array<SupporterEntryDto>)}
      */
     listLatestTippers(cb) {
         getAndHandle('/api/lobby/list-latest-tippers', (json) => {
-            cb(new GetSupportersResponse(json));
+            cb(json.entries.map((entry) => new SupporterEntryDto(entry)));
         });
     }
 
     /**
-     * @param cb {function(GetSupportersResponse)}
+     * @param cb {function(Array<SupporterEntryDto>)}
      */
     listLatestRecurrentSupporters(cb) {
         getAndHandle('/api/lobby/list-latest-recurrent-supporters', (json) => {
-            cb(new GetSupportersResponse(json));
+            cb(json.entries.map((entry) => new SupporterEntryDto(entry)));
         });
     }
 
