@@ -23,11 +23,11 @@ const HOW_TO_PLAY_YOUTUBE_EMBED = `
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
-const REVENGE_OF_ASHES_YOUTUBE_EMBED = `
-            <iframe src="https://www.youtube.com/embed/Kg-wRgAt3tw"
-                    title="Revenge of Ashes"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+// const REVENGE_OF_ASHES_YOUTUBE_EMBED = `
+//             <iframe src="https://www.youtube.com/embed/Kg-wRgAt3tw"
+//                     title="Revenge of Ashes"
+//                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+//                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
 /**
  * @return {HTMLInputElement}
@@ -85,8 +85,8 @@ class LobbyPage extends BasePage {
     #puzzleBoardLinkMask = document.getElementById('puzzle-board-link-mask');
 
     #youTubeDiv = document.getElementById('youtube-embed-container');
-    #revengeOfAshesDiv = document.getElementById('revenge-of-ashes-embed-container');
-    #shouldRenderRevengeOfAshesEmbed = this.#revengeOfAshesDiv?.dataset.renderEmbed === 'true';
+    // #revengeOfAshesDiv = document.getElementById('revenge-of-ashes-embed-container');
+    // #shouldRenderRevengeOfAshesEmbed = this.#revengeOfAshesDiv?.dataset.renderEmbed === 'true';
 
     #youtubeEmbeds = [
         {
