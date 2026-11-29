@@ -125,22 +125,3 @@ class SupporterEntryDto {
         return this.#timestamp;
     }
 }
-
-class GetSupportersResponse {
-
-    #entries;
-
-    /**
-     * @param {Object} json
-     */
-    constructor(json) {
-        this.#entries = json.entries.map(entry => new SupporterEntryDto(entry));
-    }
-
-    /**
-     * @returns {SupporterEntryDto[]}
-     */
-    get entries() {
-        return this.#entries;
-    }
-}

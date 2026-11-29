@@ -363,19 +363,19 @@ class LobbyPage extends BasePage {
 
     #loadSupporters() {
         // load recurrent supporters
-        this.#client.listLatestRecurrentSupporters((response) => {
+        this.#client.listLatestRecurrentSupporters((entries) => {
             const supportersDiv = document.getElementById('monthly-supporters-list');
-            if (response.entries.length === 0) {
+            if (entries.length === 0) {
                 supportersDiv.innerText = 'No monthly supporters yet';
             } else {
                 supportersDiv.innerHTML = '';
-                response.entries.forEach((entry, index) => {
+                entries.forEach((entry, index) => {
                     const link = document.createElement('a');
                     link.href = `/@/${entry.username}?medium=supporters-lobby`;
                     link.innerText = entry.username;
                     supportersDiv.appendChild(link);
 
-                    if (index < response.entries.length - 1) {
+                    if (index < entries.length - 1) {
                         supportersDiv.appendChild(document.createTextNode(', '));
                     }
                 });
@@ -383,19 +383,19 @@ class LobbyPage extends BasePage {
         });
 
         // load one-time supporters
-        this.#client.listLatestTippers((response) => {
+        this.#client.listLatestTippers((entries) => {
             const tippersDiv = document.getElementById('one-time-supporters-list');
-            if (response.entries.length === 0) {
+            if (entries.length === 0) {
                 tippersDiv.innerText = 'No one-time supporters yet';
             } else {
                 tippersDiv.innerHTML = '';
-                response.entries.forEach((entry, index) => {
+                entries.forEach((entry, index) => {
                     const link = document.createElement('a');
                     link.href = `/@/${entry.username}?medium=supporters-lobby`;
                     link.innerText = entry.username;
                     tippersDiv.appendChild(link);
 
-                    if (index < response.entries.length - 1) {
+                    if (index < entries.length - 1) {
                         tippersDiv.appendChild(document.createTextNode(', '));
                     }
                 });
