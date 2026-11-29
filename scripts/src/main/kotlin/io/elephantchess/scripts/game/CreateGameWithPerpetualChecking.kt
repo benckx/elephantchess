@@ -31,8 +31,8 @@ object CreateGameWithPerpetualChecking : KoinScriptInit() {
         runBlocking {
             // set up users
             createTestUserIfNotExists(4, randomizeRatings = false)
-            val inviter = userDaoService.findByUserName("benckx")!!
-            val invitee = userDaoService.findByUserName("test4")!!
+            val inviter = userDaoService.findByUserName("benckx") ?: error("user benckx not found")
+            val invitee = userDaoService.findByEmail("test4@protonmail.com") ?: error("user test4@protonmail.com not found")
 
             // fetch moves
             val referenceGameId = "WRX1whTF"
