@@ -407,15 +407,15 @@ class GameThumb {
      * @param outcome {string|null}
      */
     #setWinnerStar(outcome) {
-        const redEl = this.#findFirst('white-player-wins');
-        const blackEl = this.#findFirst('black-player-wins');
-        if (redEl == null || blackEl == null) return;
-        redEl.innerHTML = '';
-        blackEl.innerHTML = '';
+        const redElement = this.#findFirst('white-player-wins');
+        const blackElement = this.#findFirst('black-player-wins');
+        if (redElement == null || blackElement == null) return;
+        redElement.innerHTML = '';
+        blackElement.innerHTML = '';
         if (outcome === Outcome.WHITE_WINS) {
-            redEl.innerHTML = WINNER_BLUE_STAR_HTML;
+            redElement.innerHTML = WINNER_BLUE_STAR_HTML;
         } else if (outcome === Outcome.BLACK_WINS) {
-            blackEl.innerHTML = WINNER_BLUE_STAR_HTML;
+            blackElement.innerHTML = WINNER_BLUE_STAR_HTML;
         }
     }
 
@@ -424,11 +424,11 @@ class GameThumb {
      * @param isBlackOnline {boolean}
      */
     #setOnlineStatus(isRedOnline, isBlackOnline) {
-        const redEl = this.#findFirst('red-player-status-indicator');
-        const blackEl = this.#findFirst('black-player-status-indicator');
-        if (redEl == null || blackEl == null) return;
-        redEl.classList.toggle(IS_ONLINE_CSS_CLASS, isRedOnline);
-        blackEl.classList.toggle(IS_ONLINE_CSS_CLASS, isBlackOnline);
+        const redElement = this.#findFirst('red-player-status-indicator');
+        const blackElement = this.#findFirst('black-player-status-indicator');
+        if (redElement == null || blackElement == null) return;
+        redElement.classList.toggle(IS_ONLINE_CSS_CLASS, isRedOnline);
+        blackElement.classList.toggle(IS_ONLINE_CSS_CLASS, isBlackOnline);
     }
 
     /**
