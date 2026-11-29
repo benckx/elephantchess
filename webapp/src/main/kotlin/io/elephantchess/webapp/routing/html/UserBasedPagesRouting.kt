@@ -5,9 +5,6 @@ import io.elephantchess.servicelayer.services.UserService
 import io.elephantchess.servicelayer.utils.ops.koin
 import io.elephantchess.webapp.ops.isAdmin
 import io.elephantchess.webapp.ops.optionalIdentification
-import io.elephantchess.webapp.ops.renderTemplateHtmlToCall
-import io.elephantchess.webapp.ops.requireAuthentication
-import io.elephantchess.webapp.ops.requireIdentification
 import io.elephantchess.webapp.ops.respondHtml
 import io.elephantchess.webapp.rendering.SimplePageRenderer
 import io.elephantchess.webapp.rendering.UserProfilePageRenderer
@@ -59,15 +56,13 @@ private fun Route.userSettingsPages() {
                 )
             }
         }
+        // Static shells (noindex); data is loaded client-side from identification-protected API endpoints.
+        // Serving them without identification lets crawlers (no session cookie) see noindex instead of a 401.
         get("/sessions") {
-            requireIdentification {
-                simplePageRenderer.renderTemplateHtmlToCall("user_sessions")
-            }
+            call.respondHtml(simplePageRenderer.renderTemplate("user_sessions"))
         }
         get("/views") {
-            requireIdentification {
-                simplePageRenderer.renderTemplateHtmlToCall("user_views")
-            }
+            call.respondHtml(simplePageRenderer.renderTemplate("user_views"))
         }
         get("/delete-account") {
             call.respondHtml(simplePageRenderer.renderTemplate("user_delete_account"))
