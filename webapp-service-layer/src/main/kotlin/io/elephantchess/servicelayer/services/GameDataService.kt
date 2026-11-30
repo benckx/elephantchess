@@ -29,11 +29,12 @@ import io.elephantchess.servicelayer.exceptions.PreConditionFailedException
 import io.elephantchess.servicelayer.utils.collectMoveAnnotations
 import io.elephantchess.servicelayer.utils.ops.safeQueryForDepth
 import io.elephantchess.utils.di.KoinSingleton
-import io.elephantchess.xiangqi.Board
-import io.elephantchess.xiangqi.Board.Companion.DEFAULT_START_FEN
-import io.elephantchess.xiangqi.Board.Companion.resetFullMoveCount
-import io.elephantchess.xiangqi.Color.RED
+import io.elephantchess.xiangqi.Color.BLACK
+import io.elephantchess.xiangqi.Color.WHITE
 import io.elephantchess.xiangqi.Variant
+import io.elephantchess.xiangqi.XiangqiBoard
+import io.elephantchess.xiangqi.XiangqiBoard.Companion.DEFAULT_XIANGQI_START_FEN
+import io.elephantchess.xiangqi.XiangqiBoard.Companion.resetFullMoveCount
 import io.github.oshai.kotlinlogging.KLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,7 @@ class GameDataService(
     private val userDaoService: UserDaoService,
     private val userService: UserService,
     private val userCache: UserCache,
+    private val exceptionService: ExceptionService,
     private val logger: KLogger,
 ) {
 
@@ -76,8 +78,12 @@ class GameDataService(
             pvpGameDaoService.countTotalGames(MIN_MOVE_INDEX)
 
     suspend fun countTotalManchuGames(): Int =
-        pvbGameDaoService.countManchuGames(MIN_MOVE_INDEX) +
-            pvpGameDaoService.countManchuGames(MIN_MOVE_INDEX)
+        pvbGameDaoService.countVariantGames(MIN_MOVE_INDEX, Variant.MANCHU) +
+            pvpGameDaoService.countVariantGames(MIN_MOVE_INDEX, Variant.MANCHU)
+
+    suspend fun countTotalJanggiGames(): Int =
+        pvbGameDaoService.countVariantGames(MIN_MOVE_INDEX, Variant.JANGGI) +
+            pvpGameDaoService.countVariantGames(MIN_MOVE_INDEX, Variant.JANGGI)
 
     /**
      * Half moves or plies
@@ -164,8 +170,8 @@ class GameDataService(
                         val gameRecord = pvpGameDaoService.fetchById(gameId.id)
                             ?: throw NotFoundException("Game $gameId not found")
 
-                        if (gameRecord.variant == Variant.MANCHU) {
-                            throw BadRequestException("Analysis is not supported for Manchu variant games")
+                        if (gameRecord.variant != Variant.XIANGQI) {
+                            throw BadRequestException("Analysis is not supported for ${gameRecord.variant} variant games")
                         }
 
                         if (gameRecord.gameStatus.isInProgress()) {
@@ -178,8 +184,8 @@ class GameDataService(
                             ?: throw NotFoundException("Game $gameId not found")
 
                         val pvbRecord = pvbGameDaoService.fetchById(gameId.id)
-                        if (pvbRecord != null && (pvbRecord.variant == Variant.MANCHU)) {
-                            throw BadRequestException("Analysis is not supported for Manchu variant games")
+                        if (pvbRecord != null && pvbRecord.variant != Variant.XIANGQI) {
+                            throw BadRequestException("Analysis is not supported for ${pvbRecord.variant} variant games")
                         }
 
                         if (statusRecord.isInProgress()) {
@@ -190,6 +196,10 @@ class GameDataService(
                     else -> {
                         // nothing to do
                     }
+                }
+
+                if (countTotalMoves(gameId) == 0) {
+                    throw BadRequestException("Game must contain at least one move to analyze")
                 }
 
                 return status to true
@@ -230,10 +240,10 @@ class GameDataService(
     }
 
     suspend fun fetchAnalysisData(gameId: GameId): GameAnalysisResponse {
-        val startFenResult = engineCacheService.get(DEFAULT_START_FEN)
+        val startFenResult = engineCacheService.get(DEFAULT_XIANGQI_START_FEN)
         val start =
             if (startFenResult != null) {
-                Pair(DEFAULT_START_FEN, startFenResult)
+                Pair(DEFAULT_XIANGQI_START_FEN, startFenResult)
             } else {
                 null
             }
@@ -286,7 +296,7 @@ class GameDataService(
                 moveAnnotations = moveAnnotationDtos,
             )
         } catch (e: Exception) {
-            throw PreConditionFailedException("Error while collecting move annotations for $gameId: ${e.message}")
+            throw PreConditionFailedException("Error while collecting move annotations for $gameId: ${e.message}", e)
         }
     }
 
@@ -308,10 +318,8 @@ class GameDataService(
         return gameIds.toList()
     }
 
-    suspend fun resetAnalysis(gameId: GameId) {
-        moveAnalysisDaoService.deleteAnalysisData(gameId)
-        moveAnalysisDaoService.resetAnalysisStatus(gameId)
-    }
+    suspend fun resetAnalysis(gameId: GameId) =
+        moveAnalysisDaoService.resetAnalysis(gameId)
 
     private fun startAnalysisAsync(gameId: GameId, isFromBatch: Boolean) {
         suspend fun queryEngine(fen: String): InfoLineResult? =
@@ -352,7 +360,7 @@ class GameDataService(
         suspend fun processWhatTheEngineWouldHavePlayed(startFen: String, moves: List<String>) {
             val infoLineResultsDtos = fetchAnalysisData(gameId).entries
 
-            val board = Board(startFen)
+            val board = XiangqiBoard(startFen)
             moves.forEachIndexed { positionIndex, uci ->
                 val fenKeyBeforePlayedMove = resetFullMoveCount(board.outputFen())
                 val bestMove =
@@ -389,6 +397,9 @@ class GameDataService(
                             moveAnalysisDaoService.completeAnalysis(gameId)
                         } catch (e: Exception) {
                             logger.error(e) { "$gameId error while completing analysis" }
+                            exceptionService.saveException(
+                                IllegalStateException("$gameId error while completing analysis: ${e.message}", e),
+                            )
                             moveAnalysisDaoService.cancelAnalysis(gameId)
                         }
                     }
@@ -399,7 +410,7 @@ class GameDataService(
 
                         try {
                             val startFen = findStartFen(gameId)
-                            val board = Board(startFen)
+                            val board = XiangqiBoard(startFen)
                             val moves = findMoves(gameId)
 
                             // analyze actually played moves
@@ -414,6 +425,9 @@ class GameDataService(
                             moveAnalysisDaoService.completeAnalysis(gameId)
                         } catch (e: Exception) {
                             logger.error(e) { "$gameId error while analyzing game" }
+                            exceptionService.saveException(
+                                IllegalStateException("$gameId error while analyzing game: ${e.message}", e),
+                            )
                             moveAnalysisDaoService.cancelAnalysis(gameId)
                         }
                     }
@@ -442,9 +456,9 @@ class GameDataService(
 
     private suspend fun findStartFen(gameId: GameId) =
         when (gameId.type) {
-            PVP -> DEFAULT_START_FEN
-            PVB -> pvbGameDaoService.fetchStartFen(gameId.id) ?: DEFAULT_START_FEN
-            DB -> DEFAULT_START_FEN
+            PVP -> DEFAULT_XIANGQI_START_FEN
+            PVB -> pvbGameDaoService.fetchStartFen(gameId.id) ?: DEFAULT_XIANGQI_START_FEN
+            DB -> DEFAULT_XIANGQI_START_FEN
         }
 
     private suspend fun fetchUserName(userId: String?): String? =
@@ -638,7 +652,14 @@ class GameDataService(
             emptyMap()
         }
 
+        val pvpUserIds = pvpGames.flatMap { game -> listOf(game.redUserId(), game.blackUserId()) }.filterNotNull()
+        val pvbUserIds = pvbGames.mapNotNull { game -> game.userId }
+        val allUserIds = (pvpUserIds + pvbUserIds).distinct()
+        val onlineUserIds = userService.areOnline(allUserIds).onlineUserIds
+
         val entries = pvpGames.map { game ->
+            val redUserId = game.redUserId()
+            val blackUserId = game.blackUserId()
             val newMoves = pvpNewMoves[game.id]
                 ?.sortedBy { it.position }
                 ?.map { it.uci }
@@ -650,8 +671,13 @@ class GameDataService(
                 lastUpdated = game.lastUpdated.toEpochMilliseconds(),
                 moveIndex = game.currentHalfMoveIndex,
                 newMoves = newMoves,
+                outcome = game.outcome,
+                isRedOnline = redUserId in onlineUserIds,
+                isBlackOnline = blackUserId in onlineUserIds,
             )
         } + pvbGames.map { game ->
+            val userId = game.userId
+            val isUserOnline = userId in onlineUserIds
             val newMoves = pvbNewMoves[game.id]
                 ?.sortedBy { it.position }
                 ?.map { it.uci }
@@ -663,6 +689,9 @@ class GameDataService(
                 lastUpdated = game.lastUpdated.toEpochMilliseconds(),
                 moveIndex = game.currentHalfMoveIndex,
                 newMoves = newMoves,
+                outcome = game.outcome,
+                isRedOnline = if (game.userColor == WHITE) isUserOnline else true,
+                isBlackOnline = if (game.userColor == BLACK) isUserOnline else true,
             )
         }
 
@@ -680,7 +709,7 @@ class GameDataService(
         val blackUserType: UserType?
         val isUserOnline = onlineUserIds.contains(record.userId)
 
-        if (record.userColor == RED) {
+        if (record.userColor == WHITE) {
             redUserId = record.userId
             redPlayerName = fetchUserName(record.userId)
             redPlayerRating = null
@@ -748,11 +777,11 @@ class GameDataService(
     private suspend fun mapDatabaseGameToDto(game: ReferenceGame, paginationOffset: Int?): GameMetadataDto =
         GameMetadataDto(
             gameId = GameId(DB, game.id),
-            redPlayerId = game.redPlayer,
-            redPlayerName = databaseService.playerIdToCanonicalName(game.redPlayer),
+            redPlayerId = game.whitePlayer,
+            redPlayerName = databaseService.playerIdToCanonicalName(game.whitePlayer),
             blackPlayerId = game.blackPlayer,
             blackPlayerName = databaseService.playerIdToCanonicalName(game.blackPlayer),
-            finalFen = game.finalFen ?: DEFAULT_START_FEN,
+            finalFen = game.finalFen ?: DEFAULT_XIANGQI_START_FEN,
             outcome = game.outcome,
             lastUpdated = game.date?.atStartOfDay()?.toUtcInstant()?.toEpochMilliseconds(),
             paginationOffset = paginationOffset,

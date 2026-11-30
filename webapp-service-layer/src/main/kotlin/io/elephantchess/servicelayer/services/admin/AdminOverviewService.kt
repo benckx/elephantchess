@@ -4,6 +4,7 @@ import io.elephantchess.db.services.PlayerVsBotGameDaoService
 import io.elephantchess.db.services.PlayerVsPlayerGameDaoService
 import io.elephantchess.db.services.PuzzleResultDaoService
 import io.elephantchess.db.services.UserDaoService
+import io.elephantchess.model.Engine
 import io.elephantchess.model.UserType
 import io.elephantchess.servicelayer.dto.admin.*
 import io.elephantchess.servicelayer.services.GameDataService
@@ -12,7 +13,12 @@ import io.elephantchess.servicelayer.services.UserCache
 import io.elephantchess.servicelayer.services.UserService
 import io.elephantchess.servicelayer.services.analytics.MIN_GENUINE_GUEST_LIFESPAN_SECONDS
 import io.elephantchess.utils.di.KoinSingleton
+import io.elephantchess.xiangqi.Variant
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @KoinSingleton
 class AdminOverviewService(
@@ -76,6 +82,8 @@ class AdminOverviewService(
         return LatestPvpActivityResponse(
             latestPvpActivity = latestPvpActivity,
             latestPvp3Activity = latestPvp3Activity,
+            latestManchu3Activity = latestPvp3Activity(Variant.MANCHU),
+            latestXiangqi3Activity = latestPvp3Activity(Variant.XIANGQI),
         )
     }
 
@@ -99,8 +107,24 @@ class AdminOverviewService(
         return LatestPvbActivityResponse(
             latestPvbActivity = latestPvbActivity,
             latestPvb3Activity = latestPvb3Activity,
+            latestFairy3Activity = latestPvb3Activity(engine = Engine.FAIRYSTOCKFISH),
+            latestManchu3Activity = latestPvb3Activity(variant = Variant.MANCHU),
+            latestJanggi3Activity = latestPvb3Activity(variant = Variant.JANGGI),
+            latestXiangqi3Activity = latestPvb3Activity(variant = Variant.XIANGQI),
         )
     }
+
+    private suspend fun latestPvp3Activity(variant: Variant): Long? =
+        listOfNotNull(
+            pvpGameDaoService.latestGameActivity(MIN_MOVE_INDEX, variant),
+            pvpGameDaoService.latestMoveTime(MIN_MOVE_INDEX, variant),
+        ).maxOrNull()?.toEpochMilliseconds()
+
+    private suspend fun latestPvb3Activity(engine: Engine? = null, variant: Variant? = null): Long? =
+        listOfNotNull(
+            pvbGameDaoService.latestGameActivity(MIN_MOVE_INDEX, engine, variant),
+            pvbGameDaoService.latestMoveTime(MIN_MOVE_INDEX, engine, variant),
+        ).maxOrNull()?.toEpochMilliseconds()
 
     suspend fun fetchLivePvpGames(): LivePvpGamesResponse =
         LivePvpGamesResponse(
@@ -134,6 +158,37 @@ class AdminOverviewService(
             latestNewGuest = userDaoService.latestNewGuestUser()?.toEpochMilliseconds(),
             latestNewAuthenticatedUser = userDaoService.latestNewAuthenticatedUser()?.toEpochMilliseconds(),
         )
+
+    suspend fun fetchOverviewTrends(): OverviewTrendResponse {
+        val now = Clock.System.now()
+
+        suspend fun countGames(from: Instant, to: Instant): Int =
+            pvpGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, from, to) +
+                pvbGameDaoService.countGamesOverMoveIndexByCreatedBetween(MIN_MOVE_INDEX, from, to)
+
+        suspend fun countPuzzles(from: Instant, to: Instant): Int =
+            puzzleResultDaoService.countPlayedBetween(from, to)
+
+        suspend fun trend(period: Duration, count: suspend (Instant, Instant) -> Int): OverviewTrendResponse.TrendValue {
+            val latestStart = now - period
+            val previousStart = latestStart - period
+            return OverviewTrendResponse.TrendValue(
+                latest = count(latestStart, now),
+                previous = count(previousStart, latestStart),
+            )
+        }
+
+        suspend fun periodTrends(count: suspend (Instant, Instant) -> Int) =
+            OverviewTrendResponse.PeriodTrends(
+                last7Days = trend(7.days, count),
+                last30Days = trend(30.days, count),
+            )
+
+        return OverviewTrendResponse(
+            gamesOver3 = periodTrends(::countGames),
+            puzzles = periodTrends(::countPuzzles),
+        )
+    }
 
     private companion object {
 

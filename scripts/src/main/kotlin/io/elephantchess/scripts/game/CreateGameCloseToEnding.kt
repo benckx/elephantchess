@@ -13,9 +13,9 @@ import io.elephantchess.servicelayer.dto.game.JoinGameRequest
 import io.elephantchess.servicelayer.dto.game.PlayMoveRequest
 import io.elephantchess.servicelayer.model.UserId
 import io.elephantchess.servicelayer.services.PlayerVsPlayerGameService
-import io.elephantchess.xiangqi.Board
 import io.elephantchess.xiangqi.Color
 import io.elephantchess.xiangqi.HalfMove
+import io.elephantchess.xiangqi.XiangqiBoard
 import kotlinx.coroutines.runBlocking
 import org.jooq.DSLContext
 import org.koin.core.component.inject
@@ -41,7 +41,7 @@ object CreateGameCloseToEnding : KoinScriptInit() {
             .map { uci -> HalfMove.parseMoveFromUci(uci) }
 
     private suspend fun endsInCheckmate(gameId: String): Boolean {
-        val board = Board()
+        val board = XiangqiBoard()
         board.registerMoves(fetchMoves(gameId))
         return board.isCheckmated()
     }
@@ -53,8 +53,8 @@ object CreateGameCloseToEnding : KoinScriptInit() {
 
             // set up users
             createTestUserIfNotExists(4, randomizeRatings = false)
-            val user1 = userDaoService.findByUserName("test4")!!
-            val user2 = userDaoService.findByUserName("benckx")!!
+            val user1 = userDaoService.findByEmail("test4@protonmail.com") ?: error("user test4@protonmail.com not found")
+            val user2 = userDaoService.findByUserName("benckx") ?: error("user benckx not found")
 
             // create games
             repeat(instances) {
@@ -66,7 +66,7 @@ object CreateGameCloseToEnding : KoinScriptInit() {
 
                 val request =
                     CreateGameRequest(
-                        inviterColor = Color.RED,
+                        inviterColor = Color.WHITE,
                         isRated = true,
                         timeControlBase = 30.minutes.inWholeSeconds.toInt(),
                         timeControlIncrement = null,
@@ -74,6 +74,7 @@ object CreateGameCloseToEnding : KoinScriptInit() {
                         allowGuests = true,
                         alwaysVisibleInLobby = false,
                         privateInvite = false,
+                        allowSimilarTimeCategory = true,
                     )
 
                 val response = pvpGameService.createGame(UserId(AUTHENTICATED, user1.id), request)

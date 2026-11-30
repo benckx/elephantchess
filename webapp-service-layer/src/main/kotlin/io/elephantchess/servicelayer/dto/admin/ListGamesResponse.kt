@@ -20,10 +20,13 @@ data class ListGamesResponse(val entries: List<Entry>) {
         val timeControlIncrement: Int?,
         val status: GameEventType,
         val index: Int,
+        val isAnalyzed: Boolean,
         val winnerUserId: String?,
         val created: Long,
         val lastUpdated: Long,
         val sourceType: GameJoinSource?,
+        val hasSockPuppetDetection: Boolean,
+        val sockPuppetReportDate: Long?,
         val variant: Variant?,
     )
 }

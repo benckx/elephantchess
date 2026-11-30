@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2026  Encelade SRL
- * Copyright (C) 2026  elephantchess.io
- * Copyright (C) 2026  Benoît Vleminckx (benckx)
+ * Copyright (C) 2023-2026 Encelade SRL
+ * Copyright (C) 2023-2026 elephantchess.io
+ * Copyright (C) 2023-2026 Benoît Vleminckx (benckx)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -45,11 +45,7 @@ class LobbyClient {
      */
     listLastPvpGames(limit, cb) {
         getAndHandle('/api/game-data/list-latest-pvp-games?limit=' + limit, (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                items.push(new GameMetadataDto(json.entries[i]));
-            }
-            cb(items);
+            cb(json.entries.map((entry) => new GameMetadataDto(entry)));
         });
     }
 
@@ -59,42 +55,34 @@ class LobbyClient {
      */
     listLastPvbGames(limit, cb) {
         getAndHandle('/api/game-data/list-latest-pvb-games?limit=' + limit + '&excludeAutoResigned=true', (json) => {
-            const items = [];
-            for (let i = 0; i < json.entries.length; i++) {
-                items.push(new GameMetadataDto(json.entries[i]));
-            }
-            cb(items);
+            cb(json.entries.map((entry) => new GameMetadataDto(entry)));
         });
     }
 
     /**
-     * @param cb {function([UpcomingEventDto])}
+     * @param cb {function(Array<UpcomingEventDto>)}
      */
     listUpcomingEvents(cb) {
         getAndHandle('/api/lobby/upcoming-events', (json) => {
-            const items = [];
-            for (let i = 0; i < json.events.length; i++) {
-                items.push(new UpcomingEventDto(json.events[i]));
-            }
-            cb(items);
+            cb(json.events.map((event) => new UpcomingEventDto(event)));
         });
     }
 
     /**
-     * @param cb {function(GetSupportersResponse)}
+     * @param cb {function(Array<SupporterEntryDto>)}
      */
     listLatestTippers(cb) {
         getAndHandle('/api/lobby/list-latest-tippers', (json) => {
-            cb(new GetSupportersResponse(json));
+            cb(json.entries.map((entry) => new SupporterEntryDto(entry)));
         });
     }
 
     /**
-     * @param cb {function(GetSupportersResponse)}
+     * @param cb {function(Array<SupporterEntryDto>)}
      */
     listLatestRecurrentSupporters(cb) {
         getAndHandle('/api/lobby/list-latest-recurrent-supporters', (json) => {
-            cb(new GetSupportersResponse(json));
+            cb(json.entries.map((entry) => new SupporterEntryDto(entry)));
         });
     }
 

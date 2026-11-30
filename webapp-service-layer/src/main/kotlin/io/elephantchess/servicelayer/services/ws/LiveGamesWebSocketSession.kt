@@ -1,6 +1,5 @@
 package io.elephantchess.servicelayer.services.ws
 
-import io.elephantchess.model.GameEventType
 import io.elephantchess.model.GameId
 import io.elephantchess.servicelayer.dto.lobby.LatestGamesUpdateRequest
 import io.elephantchess.servicelayer.dto.lobby.LatestGamesUpdateResponse
@@ -26,7 +25,7 @@ class LiveGamesWebSocketSession(private val sendCb: (LatestGamesUpdateResponse) 
 
     private var subscribedGameIds: List<GameId> = emptyList()
     private val moveIndexes = mutableMapOf<String, Int>()
-    private val lastStatuses = mutableMapOf<String, GameEventType>()
+    private val lastEntries = mutableMapOf<String, LatestGamesUpdateResponse.Entry>()
 
     fun updateSubscription(gameIds: List<GameId>) {
         subscribedGameIds = gameIds
@@ -34,7 +33,7 @@ class LiveGamesWebSocketSession(private val sendCb: (LatestGamesUpdateResponse) 
         // forget tracking for games that are not watched anymore
         val watchedIds = gameIds.map { it.id }.toSet()
         moveIndexes.keys.retainAll(watchedIds)
-        lastStatuses.keys.retainAll(watchedIds)
+        lastEntries.keys.retainAll(watchedIds)
     }
 
     fun currentRequest(): LatestGamesUpdateRequest =
@@ -51,9 +50,14 @@ class LiveGamesWebSocketSession(private val sendCb: (LatestGamesUpdateResponse) 
 
         val changedEntries = entries.filter { entry ->
             val id = entry.gameId.id
-            val firstTime = id !in lastStatuses
-            val statusChanged = lastStatuses[id] != entry.status
-            firstTime || statusChanged || entry.newMoves.isNotEmpty()
+            val previous = lastEntries[id]
+            previous == null ||
+                previous.status != entry.status ||
+                previous.outcome != entry.outcome ||
+                previous.isRedOnline != entry.isRedOnline ||
+                previous.isBlackOnline != entry.isBlackOnline ||
+                previous.lastUpdated != entry.lastUpdated ||
+                entry.newMoves.isNotEmpty()
         }
 
         if (changedEntries.isNotEmpty()) {
@@ -70,7 +74,7 @@ class LiveGamesWebSocketSession(private val sendCb: (LatestGamesUpdateResponse) 
         // advance the tracked indexes/statuses so the next request only asks for newer moves
         entries.forEach { entry ->
             entry.moveIndex?.let { moveIndexes[entry.gameId.id] = it }
-            lastStatuses[entry.gameId.id] = entry.status
+            lastEntries[entry.gameId.id] = entry
         }
     }
 

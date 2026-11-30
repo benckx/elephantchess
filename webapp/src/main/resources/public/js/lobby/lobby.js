@@ -1,7 +1,7 @@
 /*
- * Copyright (C) 2026  Encelade SRL
- * Copyright (C) 2026  elephantchess.io
- * Copyright (C) 2026  Benoît Vleminckx (benckx)
+ * Copyright (C) 2023-2026 Encelade SRL
+ * Copyright (C) 2023-2026 elephantchess.io
+ * Copyright (C) 2023-2026 Benoît Vleminckx (benckx)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,11 +23,11 @@ const HOW_TO_PLAY_YOUTUBE_EMBED = `
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
-const REVENGE_OF_ASHES_YOUTUBE_EMBED = `
-            <iframe src="https://www.youtube.com/embed/Kg-wRgAt3tw"
-                    title="Revenge of Ashes"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+// const REVENGE_OF_ASHES_YOUTUBE_EMBED = `
+//             <iframe src="https://www.youtube.com/embed/Kg-wRgAt3tw"
+//                     title="Revenge of Ashes"
+//                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+//                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
 /**
  * @return {HTMLInputElement}
@@ -85,8 +85,8 @@ class LobbyPage extends BasePage {
     #puzzleBoardLinkMask = document.getElementById('puzzle-board-link-mask');
 
     #youTubeDiv = document.getElementById('youtube-embed-container');
-    #revengeOfAshesDiv = document.getElementById('revenge-of-ashes-embed-container');
-    #shouldRenderRevengeOfAshesEmbed = this.#revengeOfAshesDiv?.dataset.renderEmbed === 'true';
+    // #revengeOfAshesDiv = document.getElementById('revenge-of-ashes-embed-container');
+    // #shouldRenderRevengeOfAshesEmbed = this.#revengeOfAshesDiv?.dataset.renderEmbed === 'true';
 
     #youtubeEmbeds = [
         {
@@ -238,7 +238,7 @@ class LobbyPage extends BasePage {
             if (colorSpan.classList.contains('any-color')) {
                 colorSpan.innerText = 'Any color';
                 colorSpan.title = 'Colors will be assigned randomly at the start of the game';
-            } else if (entry.opponentColor === Color.RED) {
+            } else if (entry.opponentColor === Color.WHITE) {
                 colorSpan.title = 'This player picked Red, you would play Black';
             } else if (entry.opponentColor === Color.BLACK) {
                 colorSpan.title = 'This player picked Black, you would play Red';
@@ -363,19 +363,19 @@ class LobbyPage extends BasePage {
 
     #loadSupporters() {
         // load recurrent supporters
-        this.#client.listLatestRecurrentSupporters((response) => {
+        this.#client.listLatestRecurrentSupporters((entries) => {
             const supportersDiv = document.getElementById('monthly-supporters-list');
-            if (response.entries.length === 0) {
+            if (entries.length === 0) {
                 supportersDiv.innerText = 'No monthly supporters yet';
             } else {
                 supportersDiv.innerHTML = '';
-                response.entries.forEach((entry, index) => {
+                entries.forEach((entry, index) => {
                     const link = document.createElement('a');
                     link.href = `/@/${entry.username}?medium=supporters-lobby`;
                     link.innerText = entry.username;
                     supportersDiv.appendChild(link);
 
-                    if (index < response.entries.length - 1) {
+                    if (index < entries.length - 1) {
                         supportersDiv.appendChild(document.createTextNode(', '));
                     }
                 });
@@ -383,19 +383,19 @@ class LobbyPage extends BasePage {
         });
 
         // load one-time supporters
-        this.#client.listLatestTippers((response) => {
+        this.#client.listLatestTippers((entries) => {
             const tippersDiv = document.getElementById('one-time-supporters-list');
-            if (response.entries.length === 0) {
+            if (entries.length === 0) {
                 tippersDiv.innerText = 'No one-time supporters yet';
             } else {
                 tippersDiv.innerHTML = '';
-                response.entries.forEach((entry, index) => {
+                entries.forEach((entry, index) => {
                     const link = document.createElement('a');
                     link.href = `/@/${entry.username}?medium=supporters-lobby`;
                     link.innerText = entry.username;
                     tippersDiv.appendChild(link);
 
-                    if (index < response.entries.length - 1) {
+                    if (index < entries.length - 1) {
                         tippersDiv.appendChild(document.createTextNode(', '));
                     }
                 });

@@ -58,6 +58,9 @@ class LiveGamesWebSocketSession {
                     lastUpdated: Number(entry.lastUpdated),
                     moveIndex: entry.moveIndex ?? null,
                     newMoves: entry.newMoves ?? [],
+                    outcome: entry.outcome,
+                    isRedOnline: entry.isRedOnline,
+                    isBlackOnline: entry.isBlackOnline,
                 }));
                 this.#onUpdate(items);
             },

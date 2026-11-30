@@ -11,10 +11,10 @@ import io.elephantchess.servicelayer.dto.game.JoinGameRequest
 import io.elephantchess.servicelayer.dto.game.PlayMoveRequest
 import io.elephantchess.servicelayer.model.UserId
 import io.elephantchess.servicelayer.services.PlayerVsPlayerGameService
-import io.elephantchess.xiangqi.Board
 import io.elephantchess.xiangqi.Color.BLACK
-import io.elephantchess.xiangqi.Color.RED
+import io.elephantchess.xiangqi.Color.WHITE
 import io.elephantchess.xiangqi.HalfMove.Companion.parseMoveFromUci
+import io.elephantchess.xiangqi.XiangqiBoard
 import kotlinx.coroutines.runBlocking
 import org.koin.core.component.inject
 import kotlin.system.exitProcess
@@ -31,18 +31,18 @@ object CreateGameWithPerpetualChecking : KoinScriptInit() {
         runBlocking {
             // set up users
             createTestUserIfNotExists(4, randomizeRatings = false)
-            val inviter = userDaoService.findByUserName("benckx")!!
-            val invitee = userDaoService.findByUserName("test4")!!
+            val inviter = userDaoService.findByUserName("benckx") ?: error("user benckx not found")
+            val invitee = userDaoService.findByEmail("test4@protonmail.com") ?: error("user test4@protonmail.com not found")
 
             // fetch moves
             val referenceGameId = "WRX1whTF"
             val moves = referenceGameDaoService.listMoves(referenceGameId).map { parseMoveFromUci(it) }
 
-            val board = Board(keepHistory = true)
+            val board = XiangqiBoard(keepHistory = true)
             board.registerMoves(moves)
             val history = board.getHistory()!!
 
-            listOf(RED, BLACK).forEach { color ->
+            listOf(WHITE, BLACK).forEach { color ->
                 // detect sequences of consecutive checks
                 val map = history.findSequencesOfConsecutiveChecks(color)
                 if (map.isNotEmpty()) {
@@ -67,6 +67,7 @@ object CreateGameWithPerpetualChecking : KoinScriptInit() {
                             allowGuests = true,
                             alwaysVisibleInLobby = false,
                             privateInvite = false,
+                            allowSimilarTimeCategory = true,
                         )
 
                     val response = pvpGameService.createGame(UserId(AUTHENTICATED, inviter.id), request)
