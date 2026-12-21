@@ -8,6 +8,8 @@ import io.github.oshai.kotlinlogging.KLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import java.lang.management.ManagementFactory
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -29,6 +31,11 @@ class PodService(
 
     private val jobs = mutableListOf<Job>()
 
+    // Pod-template annotation "kubectl.kubernetes.io/restartedAt" (RFC 3339), set by `kubectl rollout restart`
+    // and exposed via the downward API (see k8s/statefulset.yaml in the deploy repo). Unlike the JVM start
+    // time, it does not change when a pod is merely restarted or rescheduled.
+    private val deployedAt: Instant? = parseDeployedAt(System.getenv("DEPLOYED_AT"))
+
     init {
         if (isDockerized) {
             logger.info { "pod identity from StatefulSet env -> name=$podNameEnv, count=$podCountEnv" }
@@ -42,9 +49,20 @@ class PodService(
     }
 
     fun getLastRedeployTime(): Instant {
-        // no Deployment/StatefulSet object is queried; the JVM start time is a good proxy for when
-        // this pod was last (re)deployed
-        return Instant.fromEpochMilliseconds(ManagementFactory.getRuntimeMXBean().startTime)
+        // fall back to the JVM start time if the annotation is not available (e.g. never rolled out yet)
+        return deployedAt ?: Instant.fromEpochMilliseconds(ManagementFactory.getRuntimeMXBean().startTime)
+    }
+
+    private fun parseDeployedAt(value: String?): Instant? {
+        if (value.isNullOrBlank()) {
+            return null
+        }
+        return try {
+            Instant.fromEpochMilliseconds(OffsetDateTime.parse(value).toInstant().toEpochMilli())
+        } catch (e: DateTimeParseException) {
+            logger.warn(e) { "invalid DEPLOYED_AT value: $value" }
+            null
+        }
     }
 
     fun findPod(): Pod? {
