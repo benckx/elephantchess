@@ -326,6 +326,15 @@ class GameMetadataDto {
         return this.#variant;
     }
 
+    applyLiveUpdate(update) {
+        this.#finalFen = update.fen;
+        this.#status = update.status;
+        this.#outcome = update.outcome;
+        this.#isRedOnline = update.isRedOnline;
+        this.#isBlackOnline = update.isBlackOnline;
+        this.#lastUpdated = update.lastUpdated;
+    }
+
     isLive() {
         // in PvB games, "CREATED" is ongoing
         // in PvP games, "CREATED" is not joined yet
