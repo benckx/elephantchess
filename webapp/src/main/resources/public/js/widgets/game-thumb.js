@@ -80,6 +80,21 @@ class GameThumb {
     metadata = null;
 
     /**
+     * The last known move index for PvB games (used to request only new moves from the server).
+     * Null means unknown (no move index has been received yet from the server).
+     *
+     * @type {number|null}
+     */
+    currentMoveIndex = null;
+
+    /**
+     * @type {HalfMove[]}
+     */
+    #moveQueue = [];
+
+    #isProcessingMoveQueue = false;
+
+    /**
      * @param divElement {HTMLDivElement}
      * @param boardGui {BoardGui}
      */
@@ -363,6 +378,9 @@ class GameThumb {
             .remove('board-container-placeholder');
 
         this.boardGui.loadFen(gameMetadataDto.finalFen);
+        this.currentMoveIndex = null;
+        this.#moveQueue = [];
+        this.#isProcessingMoveQueue = false;
 
         this.divElement
             .classList
@@ -370,30 +388,43 @@ class GameThumb {
     }
 
     /**
-     * Refresh this thumb in-place from a {@link GameMetadataDto},
+     * Refresh this thumb in-place from a {@link LatestGamesUpdateResponse} entry,
      * without re-rendering player names, ratings, ...
      *
-     * @param gameMetadataDto {GameMetadataDto}
+     * @param update {{gameId: GameId, status: string, fen: string, lastUpdated: number, moveIndex: number|null, newMoves: string[]}}
      */
-    refresh(gameMetadataDto) {
-        this.boardGui.loadFen(gameMetadataDto.finalFen, true);
+    refresh(update) {
+        if (update.newMoves != null && update.newMoves.length > 0) {
+            const parsedMoves = update.newMoves.map(uci => HalfMove.parseUci(uci));
+            this.#moveQueue = this.#moveQueue.concat(parsedMoves);
+            if (!this.#isProcessingMoveQueue) {
+                this.#processMoveQueue();
+            }
+        } else if (!this.#isProcessingMoveQueue) {
+            this.boardGui.loadFen(update.fen, true);
+        }
+
+        if (update.moveIndex != null) {
+            this.currentMoveIndex = update.moveIndex;
+        }
+        this.metadata?.applyLiveUpdate(update);
 
         const lastUpdatedDiv = this.#findFirst('game-thumb-status');
         if (lastUpdatedDiv != null) {
-            if (gameMetadataDto.isLive()) {
+            if (this.metadata != null && this.metadata.isLive()) {
                 lastUpdatedDiv.innerHTML = LIVE_HTML;
             } else {
-                lastUpdatedDiv.innerHTML = formatGameStatus(gameMetadataDto.status);
+                lastUpdatedDiv.innerHTML = formatGameStatus(update.status);
             }
         }
 
         const lastUpdatedEl = this.#findFirst('game-thumb-last-updated');
-        if (lastUpdatedEl != null && gameMetadataDto.lastUpdated > 0) {
-            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(gameMetadataDto.lastUpdated);
+        if (lastUpdatedEl != null && update.lastUpdated > 0) {
+            lastUpdatedEl.innerHTML = formatTimestampToRelativeTime(update.lastUpdated);
         }
 
-        this.#setWinnerStar(gameMetadataDto.outcome);
-        this.#setOnlineStatus(gameMetadataDto.isRedOnline, gameMetadataDto.isBlackOnline);
+        this.#setWinnerStar(update.outcome);
+        this.#setOnlineStatus(update.isRedOnline, update.isBlackOnline);
     }
 
     /**
@@ -422,6 +453,22 @@ class GameThumb {
         if (redElement == null || blackElement == null) return;
         redElement.classList.toggle(IS_ONLINE_CSS_CLASS, isRedOnline);
         blackElement.classList.toggle(IS_ONLINE_CSS_CLASS, isBlackOnline);
+    }
+
+    #processMoveQueue() {
+        const move = this.#moveQueue.shift();
+        if (move) {
+            this.#isProcessingMoveQueue = true;
+            this.boardGui.registerOpponentMove(move, false, () => {
+                if (this.#moveQueue.length > 0) {
+                    setTimeout(() => this.#processMoveQueue(), 300);
+                } else {
+                    this.#isProcessingMoveQueue = false;
+                }
+            });
+        } else {
+            this.#isProcessingMoveQueue = false;
+        }
     }
 
     /**
