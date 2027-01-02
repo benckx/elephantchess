@@ -243,6 +243,7 @@ class MailService(
                 SimpleValueTagResolver("email", email),
                 SimpleValueTagResolver("message", message),
             ),
+            skipRecipientValidityCheck = true,
         )
     }
 
